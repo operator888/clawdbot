@@ -72,6 +72,7 @@ Save to `{@artifacts_path}/plan.md`.
 - Verification: Test via WebSocket or `clawdbot-rpc`.
 
 ### [ ] Task: Activity Feed - Implement Activity Logger
+<!-- chat-id: 690aeedf-45da-485d-9880-d886d41e694c -->
 - Create `src/logging/activity.ts`
 - Intercept key agent events and log as "Business Actions".
 - Verification: Verify activity logs are generated during agent runs.
