@@ -423,6 +423,8 @@ export const AgentEntrySchema = z
     name: z.string().optional(),
     workspace: z.string().optional(),
     agentDir: z.string().optional(),
+    remoteId: z.string().optional(),
+    enabled: z.boolean().optional(),
     model: AgentModelSchema.optional(),
     memorySearch: MemorySearchSchema,
     humanDelay: HumanDelaySchema.optional(),

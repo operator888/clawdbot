@@ -67,6 +67,7 @@ Save to `{@artifacts_path}/plan.md`.
 - Verification: Agent should fail to run without a valid license.
 
 ### [ ] Task: Dashboard - Add Agent Control RPC Methods
+<!-- chat-id: e7693a61-af8e-42c9-bfb1-4f5bac7036bf -->
 - Update `src/gateway/server-methods/agents.ts` with `agents.start`, `agents.stop`, `agents.restart`.
 - Verification: Test via WebSocket or `clawdbot-rpc`.
 

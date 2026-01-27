@@ -67,7 +67,7 @@ const BASE_RELOAD_RULES_TAIL: ReloadRule[] = [
   { prefix: "wizard", kind: "none" },
   { prefix: "logging", kind: "none" },
   { prefix: "models", kind: "none" },
-  { prefix: "agents", kind: "none" },
+  { prefix: "agents", kind: "hot", actions: ["restart-heartbeat"] },
   { prefix: "tools", kind: "none" },
   { prefix: "bindings", kind: "none" },
   { prefix: "audio", kind: "none" },

@@ -2,6 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import {
+  listActiveAgents,
+  listAllAgents,
   resolveAgentConfig,
   resolveAgentWorkspaceDir,
   resolveDefaultAgentId,
@@ -185,13 +187,13 @@ export type HeartbeatRunner = {
 };
 
 function hasExplicitHeartbeatAgents(cfg: ClawdbotConfig) {
-  const list = cfg.agents?.list ?? [];
+  const list = listAllAgents(cfg);
   return list.some((entry) => Boolean(entry?.heartbeat));
 }
 
 export function isHeartbeatEnabledForAgent(cfg: ClawdbotConfig, agentId?: string): boolean {
   const resolvedAgentId = normalizeAgentId(agentId ?? resolveDefaultAgentId(cfg));
-  const list = cfg.agents?.list ?? [];
+  const list = listActiveAgents(cfg);
   const hasExplicit = hasExplicitHeartbeatAgents(cfg);
   if (hasExplicit) {
     return list.some(
@@ -261,7 +263,7 @@ export function resolveHeartbeatSummaryForAgent(
 }
 
 function resolveHeartbeatAgents(cfg: ClawdbotConfig): HeartbeatAgent[] {
-  const list = cfg.agents?.list ?? [];
+  const list = listActiveAgents(cfg);
   if (hasExplicitHeartbeatAgents(cfg)) {
     return list
       .filter((entry) => entry?.heartbeat)

@@ -1,4 +1,4 @@
-import { resolveDefaultAgentId } from "../agents/agent-scope.js";
+import { listActiveAgents, resolveDefaultAgentId } from "../agents/agent-scope.js";
 import type { ClawdbotConfig } from "../config/config.js";
 import { listBindings } from "./bindings.js";
 import {
@@ -87,16 +87,11 @@ export function buildAgentSessionKey(params: {
   });
 }
 
-function listAgents(cfg: ClawdbotConfig) {
-  const agents = cfg.agents?.list;
-  return Array.isArray(agents) ? agents : [];
-}
-
 function pickFirstExistingAgentId(cfg: ClawdbotConfig, agentId: string): string {
   const trimmed = (agentId ?? "").trim();
   if (!trimmed) return sanitizeAgentId(resolveDefaultAgentId(cfg));
   const normalized = normalizeAgentId(trimmed);
-  const agents = listAgents(cfg);
+  const agents = listActiveAgents(cfg);
   if (agents.length === 0) return sanitizeAgentId(trimmed);
   const match = agents.find((agent) => normalizeAgentId(agent.id) === normalized);
   if (match?.id?.trim()) return sanitizeAgentId(match.id.trim());

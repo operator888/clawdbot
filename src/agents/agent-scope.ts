@@ -32,14 +32,19 @@ type ResolvedAgentConfig = {
 
 let defaultAgentWarned = false;
 
-function listAgents(cfg: ClawdbotConfig): AgentEntry[] {
-  const list = cfg.agents?.list;
-  if (!Array.isArray(list)) return [];
-  return list.filter((entry): entry is AgentEntry => Boolean(entry && typeof entry === "object"));
+export function listAllAgents(cfg: ClawdbotConfig): AgentEntry[] {
+  const list = cfg.agents?.list || [];
+  const instances = cfg.agents?.instances || [];
+  const all = [...list, ...instances];
+  return all.filter((entry): entry is AgentEntry => Boolean(entry && typeof entry === "object"));
+}
+
+export function listActiveAgents(cfg: ClawdbotConfig): AgentEntry[] {
+  return listAllAgents(cfg).filter((agent) => agent.enabled !== false);
 }
 
 export function listAgentIds(cfg: ClawdbotConfig): string[] {
-  const agents = listAgents(cfg);
+  const agents = listActiveAgents(cfg);
   if (agents.length === 0) return [DEFAULT_AGENT_ID];
   const seen = new Set<string>();
   const ids: string[] = [];
@@ -53,7 +58,7 @@ export function listAgentIds(cfg: ClawdbotConfig): string[] {
 }
 
 export function resolveDefaultAgentId(cfg: ClawdbotConfig): string {
-  const agents = listAgents(cfg);
+  const agents = listActiveAgents(cfg);
   if (agents.length === 0) return DEFAULT_AGENT_ID;
   const defaults = agents.filter((agent) => agent?.default);
   if (defaults.length > 1 && !defaultAgentWarned) {
@@ -85,7 +90,7 @@ export function resolveSessionAgentId(params: {
 
 function resolveAgentEntry(cfg: ClawdbotConfig, agentId: string): AgentEntry | undefined {
   const id = normalizeAgentId(agentId);
-  return listAgents(cfg).find((entry) => normalizeAgentId(entry.id) === id);
+  return listAllAgents(cfg).find((entry) => normalizeAgentId(entry.id) === id);
 }
 
 export function resolveAgentConfig(

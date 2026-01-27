@@ -7,6 +7,7 @@ export const AgentsSchema = z
   .object({
     defaults: z.lazy(() => AgentDefaultsSchema).optional(),
     list: z.array(AgentEntrySchema).optional(),
+    instances: z.array(AgentEntrySchema).optional(),
   })
   .strict()
   .optional();

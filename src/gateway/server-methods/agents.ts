@@ -42,10 +42,15 @@ export const agentsHandlers: GatewayRequestHandlers = {
       return;
     }
 
-    const cfg = await loadConfig();
-    const agent = cfg.agents?.instances?.find((a) => a.id === params.agentId);
+    const cfg = loadConfig();
+    const agents = [...(cfg.agents?.instances || []), ...(cfg.agents?.list || [])];
+    const agent = agents.find((a) => a.id === params.agentId);
     if (!agent) {
-      respond(false, undefined, errorShape(ErrorCodes.NOT_FOUND, `agent not found: ${params.agentId}`));
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.NOT_FOUND, `agent not found: ${String(params.agentId)}`),
+      );
       return;
     }
 
@@ -67,10 +72,15 @@ export const agentsHandlers: GatewayRequestHandlers = {
       return;
     }
 
-    const cfg = await loadConfig();
-    const agent = cfg.agents?.instances?.find((a) => a.id === params.agentId);
+    const cfg = loadConfig();
+    const agents = [...(cfg.agents?.instances || []), ...(cfg.agents?.list || [])];
+    const agent = agents.find((a) => a.id === params.agentId);
     if (!agent) {
-      respond(false, undefined, errorShape(ErrorCodes.NOT_FOUND, `agent not found: ${params.agentId}`));
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.NOT_FOUND, `agent not found: ${String(params.agentId)}`),
+      );
       return;
     }
 
@@ -92,10 +102,15 @@ export const agentsHandlers: GatewayRequestHandlers = {
       return;
     }
 
-    const cfg = await loadConfig();
-    const agent = cfg.agents?.instances?.find((a) => a.id === params.agentId);
+    const cfg = loadConfig();
+    const agents = [...(cfg.agents?.instances || []), ...(cfg.agents?.list || [])];
+    const agent = agents.find((a) => a.id === params.agentId);
     if (!agent) {
-      respond(false, undefined, errorShape(ErrorCodes.NOT_FOUND, `agent not found: ${params.agentId}`));
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.NOT_FOUND, `agent not found: ${String(params.agentId)}`),
+      );
       return;
     }
 

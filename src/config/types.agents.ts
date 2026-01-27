@@ -62,11 +62,14 @@ export type AgentConfig = {
   tools?: AgentToolsConfig;
   /** Remote ID of the agent preset from the marketplace. */
   remoteId?: string;
+  /** Whether the agent is currently enabled/active. */
+  enabled?: boolean;
 };
 
 export type AgentsConfig = {
   defaults?: AgentDefaultsConfig;
   list?: AgentConfig[];
+  instances?: AgentConfig[];
 };
 
 export type AgentBinding = {

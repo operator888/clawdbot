@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../agents/agent-scope.js";
+import {
+  listAllAgents,
+  resolveAgentWorkspaceDir,
+  resolveDefaultAgentId,
+} from "../agents/agent-scope.js";
 import { lookupContextTokens } from "../agents/context.js";
 import { DEFAULT_CONTEXT_TOKENS, DEFAULT_MODEL, DEFAULT_PROVIDER } from "../agents/defaults.js";
 import { resolveConfiguredModelRef } from "../agents/model-selection.js";
@@ -212,7 +216,7 @@ function listExistingAgentIdsFromDisk(): string[] {
 }
 
 function listConfiguredAgentIds(cfg: ClawdbotConfig): string[] {
-  const agents = cfg.agents?.list ?? [];
+  const agents = listAllAgents(cfg);
   if (agents.length > 0) {
     const ids = new Set<string>();
     for (const entry of agents) {
@@ -250,9 +254,9 @@ export function listAgentsForGateway(cfg: ClawdbotConfig): {
   const scope = cfg.session?.scope ?? "per-sender";
   const configuredById = new Map<
     string,
-    { name?: string; identity?: GatewayAgentRow["identity"] }
+    { name?: string; enabled?: boolean; identity?: GatewayAgentRow["identity"] }
   >();
-  for (const entry of cfg.agents?.list ?? []) {
+  for (const entry of listAllAgents(cfg)) {
     if (!entry?.id) continue;
     const identity = entry.identity
       ? {
@@ -269,11 +273,12 @@ export function listAgentsForGateway(cfg: ClawdbotConfig): {
       : undefined;
     configuredById.set(normalizeAgentId(entry.id), {
       name: typeof entry.name === "string" && entry.name.trim() ? entry.name.trim() : undefined,
+      enabled: entry.enabled !== false,
       identity,
     });
   }
   const explicitIds = new Set(
-    (cfg.agents?.list ?? [])
+    listAllAgents(cfg)
       .map((entry) => (entry?.id ? normalizeAgentId(entry.id) : ""))
       .filter(Boolean),
   );
@@ -289,6 +294,7 @@ export function listAgentsForGateway(cfg: ClawdbotConfig): {
     return {
       id,
       name: meta?.name,
+      enabled: meta?.enabled,
       identity: meta?.identity,
     };
   });
