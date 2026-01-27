@@ -47,7 +47,8 @@ Save to `{@artifacts_path}/plan.md`.
 
 ## Implementation Tasks
 
-### [ ] Task: Marketplace - Implement `clawdbot hire <agent-id>`
+### [x] Task: Marketplace - Implement `clawdbot hire <agent-id>`
+<!-- chat-id: 5b38cc6c-4a3c-4c5d-b212-60a3361707ff -->
 - Create `src/commands/agents.commands.hire.ts`
 - Implement downloader and extractor (ZIP/TAR)
 - Add command to `src/entry.ts`

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import os from "node:os";
 import { fetch } from "undici";
-import JSZip from "jszip";
 
 import {
   resolveAgentDir,
@@ -15,6 +15,7 @@ import { defaultRuntime } from "../runtime.js";
 import { requireValidConfig } from "./agents.command-shared.js";
 import { applyAgentConfig, listAgentEntries } from "./agents.config.js";
 import { theme } from "../terminal/theme.js";
+import { extractArchive } from "../infra/archive.js";
 
 type HireOptions = {
   json?: boolean;
@@ -40,6 +41,7 @@ export async function agentsHireCommand(
     runtime.log(theme.muted(`Hiring digital employee: ${agentId}...`));
   }
 
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "clawdbot-hire-"));
   try {
     // 1. Fetch metadata
     const metadataUrl = `https://marketplace.clawd.bot/agents/${remoteId}/metadata.json`;
@@ -49,28 +51,25 @@ export async function agentsHireCommand(
     }
     const metadata = (await metaRes.json()) as { name: string; downloadUrl: string };
 
-    // 2. Download ZIP
-    const zipRes = await fetch(metadata.downloadUrl);
-    if (!zipRes.ok) {
-      throw new Error(`Failed to download agent package: ${zipRes.statusText}`);
+    // 2. Download Archive
+    const archiveName = path.basename(new URL(metadata.downloadUrl).pathname);
+    const archivePath = path.join(tmpDir, archiveName);
+    const archiveRes = await fetch(metadata.downloadUrl);
+    if (!archiveRes.ok) {
+      throw new Error(`Failed to download agent package: ${archiveRes.statusText}`);
     }
-    const zipBuffer = await zipRes.arrayBuffer();
+    const archiveBuffer = await archiveRes.arrayBuffer();
+    await fs.writeFile(archivePath, Buffer.from(archiveBuffer));
 
     // 3. Extract to workspace
     const workspaceDir = resolveAgentWorkspaceDir(cfg, agentId);
     await fs.mkdir(workspaceDir, { recursive: true });
 
-    const zip = await JSZip.loadAsync(zipBuffer);
-    for (const [filename, file] of Object.entries(zip.files)) {
-      if (file.dir) {
-        await fs.mkdir(path.join(workspaceDir, filename), { recursive: true });
-      } else {
-        const content = await file.async("nodebuffer");
-        const filePath = path.join(workspaceDir, filename);
-        await fs.mkdir(path.dirname(filePath), { recursive: true });
-        await fs.writeFile(filePath, content);
-      }
-    }
+    await extractArchive({
+      archivePath,
+      destDir: workspaceDir,
+      timeoutMs: 60_000,
+    });
 
     // 4. Update Config
     const agentDir = resolveAgentDir(cfg, agentId);
@@ -94,5 +93,7 @@ export async function agentsHireCommand(
   } catch (err) {
     runtime.error(`Failed to hire agent: ${err instanceof Error ? err.message : String(err)}`);
     runtime.exit(1);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
   }
 }
