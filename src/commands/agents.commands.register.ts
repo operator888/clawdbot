@@ -24,7 +24,7 @@ export async function agentsRegisterCommand(
   try {
     // In a real scenario, we would validate the key with a remote server here.
     // For now, we simulate validation and store it.
-    
+
     // Placeholder for encryption
     const encryptedKey = Buffer.from(licenseKey).toString("base64");
 
@@ -32,7 +32,7 @@ export async function agentsRegisterCommand(
       ...cfg,
       license: {
         key: encryptedKey,
-        status: "active",
+        status: "active" as const,
       },
     };
 
@@ -45,7 +45,9 @@ export async function agentsRegisterCommand(
       runtime.log(theme.success(`\nLicense registered successfully! Platform is now active.`));
     }
   } catch (err) {
-    runtime.error(`Failed to register license: ${err instanceof Error ? err.message : String(err)}`);
+    runtime.error(
+      `Failed to register license: ${err instanceof Error ? err.message : String(err)}`,
+    );
     runtime.exit(1);
   }
 }

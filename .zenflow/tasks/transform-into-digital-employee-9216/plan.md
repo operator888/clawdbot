@@ -54,10 +54,11 @@ Save to `{@artifacts_path}/plan.md`.
 - Add command to `src/entry.ts`
 - Verification: `clawdbot hire sales-pro` should download a preset.
 
-### [ ] Task: Licensing - Implement `clawdbot register <license-key>`
-- Create `src/commands/register.ts`
+### [x] Task: Licensing - Implement `clawdbot register <license-key>`
+<!-- chat-id: e120c798-c51c-40b8-90af-4c672be06d08 -->
+- Create `src/commands/agents.commands.register.ts` (following project conventions)
 - Implement license storage and basic validation logic
-- Add command to `src/entry.ts`
+- Add command to `src/cli/program/register.agent.ts`
 - Verification: `clawdbot register TEST-KEY` should store the key.
 
 ### [ ] Task: Licensing - Implement Gatekeeping

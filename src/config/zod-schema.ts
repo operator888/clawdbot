@@ -446,6 +446,15 @@ export const ClawdbotSchema = z
       })
       .strict()
       .optional(),
+    license: z
+      .object({
+        key: z.string().optional(),
+        status: z
+          .union([z.literal("active"), z.literal("inactive"), z.literal("expired")])
+          .optional(),
+      })
+      .strict()
+      .optional(),
     skills: z
       .object({
         allowBundled: z.array(z.string()).optional(),

@@ -95,6 +95,12 @@ export type ClawdbotConfig = {
   canvasHost?: CanvasHostConfig;
   talk?: TalkConfig;
   gateway?: GatewayConfig;
+  license?: {
+    /** Encrypted or raw license key. */
+    key?: string;
+    /** Current status of the license. */
+    status?: "active" | "inactive" | "expired";
+  };
 };
 
 export type ConfigValidationIssue = {
