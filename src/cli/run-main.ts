@@ -11,6 +11,7 @@ import { assertSupportedRuntime } from "../infra/runtime-guard.js";
 import { formatUncaughtError } from "../infra/errors.js";
 import { installUnhandledRejectionHandler } from "../infra/unhandled-rejections.js";
 import { enableConsoleCapture } from "../logging.js";
+import { initializeActivityTranslator } from "../logging/activity.js";
 import { getPrimaryCommand } from "./argv.js";
 import { tryRouteCli } from "./route.js";
 
@@ -36,6 +37,9 @@ export async function runCli(argv: string[] = process.argv) {
 
   // Capture all console output into structured logs while keeping stdout/stderr behavior.
   enableConsoleCapture();
+
+  // Translate technical events into business actions.
+  initializeActivityTranslator();
 
   const { buildProgram } = await import("./program.js");
   const program = buildProgram();

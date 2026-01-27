@@ -71,7 +71,7 @@ Save to `{@artifacts_path}/plan.md`.
 - Update `src/gateway/server-methods/agents.ts` with `agents.start`, `agents.stop`, `agents.restart`.
 - Verification: Test via WebSocket or `clawdbot-rpc`.
 
-### [ ] Task: Activity Feed - Implement Activity Logger
+### [x] Task: Activity Feed - Implement Activity Logger
 <!-- chat-id: 690aeedf-45da-485d-9880-d886d41e694c -->
 - Create `src/logging/activity.ts`
 - Intercept key agent events and log as "Business Actions".

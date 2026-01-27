@@ -20,6 +20,8 @@ export function initializeActivityTranslator() {
       translateToolEvent(evt);
     } else if (evt.stream === "lifecycle") {
       translateLifecycleEvent(evt);
+    } else if (evt.stream === "error") {
+      translateErrorEvent(evt);
     }
   });
 }
@@ -36,8 +38,28 @@ function translateToolEvent(evt: AgentEventPayload) {
     logActivity(evt.runId, `Reviewing document: ${input?.path}`);
   } else if (toolName === "write_file") {
     logActivity(evt.runId, `Updating file: ${input?.path}`);
-  } else if (toolName === "send_message") {
-    logActivity(evt.runId, `Sending message to ${input?.to}`);
+  } else if (toolName === "send_message" || toolName === "message-tool") {
+    logActivity(evt.runId, `Sending message to ${input?.to || "user"}`);
+  } else if (toolName.startsWith("web_search") || toolName.includes("search")) {
+    logActivity(evt.runId, `Searching for: ${input?.query || "information"}`);
+  } else if (toolName.startsWith("web_fetch") || toolName === "fetch") {
+    logActivity(evt.runId, `Fetching information from: ${input?.url}`);
+  } else if (toolName.includes("browser")) {
+    logActivity(evt.runId, `Browsing the web...`);
+  } else if (toolName.includes("slack")) {
+    logActivity(evt.runId, `Interacting with Slack`);
+  } else if (toolName.includes("discord")) {
+    logActivity(evt.runId, `Interacting with Discord`);
+  } else if (toolName.includes("telegram")) {
+    logActivity(evt.runId, `Interacting with Telegram`);
+  } else if (toolName.includes("whatsapp")) {
+    logActivity(evt.runId, `Interacting with WhatsApp`);
+  } else if (toolName.includes("memory")) {
+    logActivity(evt.runId, `Accessing long-term memory`);
+  } else if (toolName === "tts") {
+    logActivity(evt.runId, `Generating speech`);
+  } else if (toolName.includes("canvas")) {
+    logActivity(evt.runId, `Updating digital canvas`);
   }
 }
 
@@ -48,4 +70,10 @@ function translateLifecycleEvent(evt: AgentEventPayload) {
   } else if (type === "run_end") {
     logActivity(evt.runId, "Digital employee completed the task.");
   }
+}
+
+function translateErrorEvent(evt: AgentEventPayload) {
+  const error = evt.data.error as any;
+  const message = typeof error === "string" ? error : error?.message || "Unknown error";
+  logActivity(evt.runId, `Attention required: ${message}`, { level: "error" });
 }
