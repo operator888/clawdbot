@@ -61,7 +61,8 @@ Save to `{@artifacts_path}/plan.md`.
 - Add command to `src/cli/program/register.agent.ts`
 - Verification: `clawdbot register TEST-KEY` should store the key.
 
-### [ ] Task: Licensing - Implement Gatekeeping
+### [x] Task: Licensing - Implement Gatekeeping
+<!-- chat-id: 87786fb0-7e34-4606-aae6-701d408aae4f -->
 - Update `src/agents/pi-embedded-runner.ts` (or relevant runner) to check license status before execution.
 - Verification: Agent should fail to run without a valid license.
 

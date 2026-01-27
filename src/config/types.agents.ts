@@ -60,6 +60,8 @@ export type AgentConfig = {
     prune?: SandboxPruneSettings;
   };
   tools?: AgentToolsConfig;
+  /** Remote ID of the agent preset from the marketplace. */
+  remoteId?: string;
 };
 
 export type AgentsConfig = {

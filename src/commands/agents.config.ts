@@ -130,6 +130,7 @@ export function applyAgentConfig(
     agentDir?: string;
     model?: string;
     preset?: string;
+    remoteId?: string;
   },
 ): ClawdbotConfig {
   const agentId = normalizeAgentId(params.agentId);
@@ -145,6 +146,7 @@ export function applyAgentConfig(
     ...(params.workspace ? { workspace: params.workspace } : {}),
     ...(params.agentDir ? { agentDir: params.agentDir } : {}),
     ...(params.model ? { model: params.model } : {}),
+    ...(params.remoteId ? { remoteId: params.remoteId } : {}),
   };
 
   if (preset === "sales") {

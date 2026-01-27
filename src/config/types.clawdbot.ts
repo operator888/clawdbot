@@ -100,6 +100,14 @@ export type ClawdbotConfig = {
     key?: string;
     /** Current status of the license. */
     status?: "active" | "inactive" | "expired";
+    /** Subscription plan tier. */
+    plan?: "starter" | "pro" | "enterprise";
+    /** Maximum allowed concurrent/total agents. */
+    maxAgents?: number;
+    /** List of entitled agent IDs (presets) from the marketplace. */
+    entitlements?: string[];
+    /** ISO timestamp of last heartbeat/usage report. */
+    lastHeartbeatAt?: string;
   };
 };
 

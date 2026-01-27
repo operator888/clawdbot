@@ -33,6 +33,9 @@ export async function agentsRegisterCommand(
       license: {
         key: encryptedKey,
         status: "active" as const,
+        plan: "pro" as const,
+        maxAgents: 10,
+        entitlements: ["sales-pro", "customer-support", "hr-assistant"], // Mock entitlements
       },
     };
 

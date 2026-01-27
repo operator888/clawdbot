@@ -41,7 +41,8 @@ import {
   type FailoverReason,
 } from "../pi-embedded-helpers.js";
 import { normalizeUsage, type UsageLike } from "../usage.js";
-import { ensureLicenseActive } from "../../security/license.js";
+import { ensureLicenseActive, reportAgentHeartbeat } from "../../security/license.js";
+import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
 
 import { compactEmbeddedPiSessionDirect } from "./compact.js";
 import { resolveGlobalLane, resolveSessionLane } from "./lanes.js";
@@ -93,7 +94,16 @@ export async function runEmbeddedPiAgent(
       const prevCwd = process.cwd();
 
       // Digital Employee Platform: License Gatekeeping
-      ensureLicenseActive(params.config);
+      const agentIdFromSession = resolveAgentIdFromSessionKey(
+        params.sessionKey?.trim() || params.sessionId,
+      );
+      if (params.config) {
+        ensureLicenseActive(params.config, agentIdFromSession);
+        // Heartbeat for usage reporting (non-blocking)
+        reportAgentHeartbeat(params.config, agentIdFromSession).catch((err) =>
+          log.warn(`Heartbeat failed: ${err.message}`),
+        );
+      }
 
       const provider = (params.provider ?? DEFAULT_PROVIDER).trim() || DEFAULT_PROVIDER;
       const modelId = (params.model ?? DEFAULT_MODEL).trim() || DEFAULT_MODEL;
