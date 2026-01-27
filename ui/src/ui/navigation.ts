@@ -1,7 +1,7 @@
 import type { IconName } from "./icons.js";
 
 export const TAB_GROUPS = [
-  { label: "Chat", tabs: ["chat"] },
+  { label: "Executive", tabs: ["dashboard", "chat"] },
   {
     label: "Control",
     tabs: ["overview", "channels", "instances", "sessions", "cron"],
@@ -11,6 +11,7 @@ export const TAB_GROUPS = [
 ] as const;
 
 export type Tab =
+  | "dashboard"
   | "overview"
   | "channels"
   | "instances"
@@ -24,6 +25,7 @@ export type Tab =
   | "logs";
 
 const TAB_PATHS: Record<Tab, string> = {
+  dashboard: "/dashboard",
   overview: "/overview",
   channels: "/channels",
   instances: "/instances",
@@ -78,7 +80,7 @@ export function tabFromPath(pathname: string, basePath = ""): Tab | null {
   }
   let normalized = normalizePath(path).toLowerCase();
   if (normalized.endsWith("/index.html")) normalized = "/";
-  if (normalized === "/") return "chat";
+  if (normalized === "/") return "dashboard";
   return PATH_TO_TAB.get(normalized) ?? null;
 }
 
@@ -102,6 +104,8 @@ export function inferBasePathFromPathname(pathname: string): string {
 
 export function iconForTab(tab: Tab): IconName {
   switch (tab) {
+    case "dashboard":
+      return "layout";
     case "chat":
       return "messageSquare";
     case "overview":
@@ -131,6 +135,8 @@ export function iconForTab(tab: Tab): IconName {
 
 export function titleForTab(tab: Tab) {
   switch (tab) {
+    case "dashboard":
+      return "Digital Employee Dashboard";
     case "overview":
       return "Overview";
     case "channels":
@@ -146,7 +152,7 @@ export function titleForTab(tab: Tab) {
     case "nodes":
       return "Nodes";
     case "chat":
-      return "Chat";
+      return "Direct Interaction";
     case "config":
       return "Config";
     case "debug":
@@ -160,6 +166,8 @@ export function titleForTab(tab: Tab) {
 
 export function subtitleForTab(tab: Tab) {
   switch (tab) {
+    case "dashboard":
+      return "Manage your hired agents and monitor their business actions.";
     case "overview":
       return "Gateway status, entry points, and a fast health read.";
     case "channels":

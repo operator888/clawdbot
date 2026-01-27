@@ -4,7 +4,9 @@ import { agentCliCommand } from "../../commands/agent-via-gateway.js";
 import {
   agentsAddCommand,
   agentsDeleteCommand,
+  agentsHireCommand,
   agentsListCommand,
+  agentsRegisterCommand,
   agentsSetIdentityCommand,
 } from "../../commands/agents.js";
 import { setVerbose } from "../../globals.js";
@@ -77,6 +79,26 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/agent", "docs.clawd.bot/cli/agent
       const deps = createDefaultDeps();
       await runCommandWithRuntime(defaultRuntime, async () => {
         await agentCliCommand(opts, defaultRuntime, deps);
+      });
+    });
+
+  program
+    .command("hire <id>")
+    .description("Hire a new digital employee from the marketplace")
+    .option("--json", "Output results as JSON", false)
+    .action(async (id, opts) => {
+      await runCommandWithRuntime(defaultRuntime, async () => {
+        await agentsHireCommand(String(id), { json: Boolean(opts.json) }, defaultRuntime);
+      });
+    });
+
+  program
+    .command("register <key>")
+    .description("Register a platform license key")
+    .option("--json", "Output results as JSON", false)
+    .action(async (key, opts) => {
+      await runCommandWithRuntime(defaultRuntime, async () => {
+        await agentsRegisterCommand(String(key), { json: Boolean(opts.json) }, defaultRuntime);
       });
     });
 

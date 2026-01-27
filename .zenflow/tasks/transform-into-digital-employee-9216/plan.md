@@ -7,7 +7,8 @@
 
 ## Workflow Steps
 
-### [ ] Step: Requirements
+### [x] Step: Requirements
+<!-- chat-id: db3e8076-4439-458c-bed7-88ef28e8da2a -->
 
 Create a Product Requirements Document (PRD) based on the feature description.
 
@@ -19,7 +20,7 @@ Create a Product Requirements Document (PRD) based on the feature description.
 
 Save the PRD to `{@artifacts_path}/requirements.md`.
 
-### [ ] Step: Technical Specification
+### [x] Step: Technical Specification
 
 Create a technical specification based on the PRD in `{@artifacts_path}/requirements.md`.
 
@@ -34,7 +35,7 @@ Save to `{@artifacts_path}/spec.md` with:
 - Delivery phases (incremental, testable milestones)
 - Verification approach using project lint/test commands
 
-### [ ] Step: Planning
+### [x] Step: Planning
 
 Create a detailed implementation plan based on `{@artifacts_path}/spec.md`.
 
@@ -42,14 +43,46 @@ Create a detailed implementation plan based on `{@artifacts_path}/spec.md`.
 2. Each task should reference relevant contracts and include verification steps
 3. Replace the Implementation step below with the planned tasks
 
-Rule of thumb for step size: each step should represent a coherent unit of work (e.g., implement a component, add an API endpoint, write tests for a module). Avoid steps that are too granular (single function) or too broad (entire feature).
-
-If the feature is trivial and doesn't warrant full specification, update this workflow to remove unnecessary steps and explain the reasoning to the user.
-
 Save to `{@artifacts_path}/plan.md`.
 
-### [ ] Step: Implementation
+## Implementation Tasks
 
-This step should be replaced with detailed implementation tasks from the Planning step.
+### [ ] Task: Marketplace - Implement `clawdbot hire <agent-id>`
+- Create `src/commands/agents.commands.hire.ts`
+- Implement downloader and extractor (ZIP/TAR)
+- Add command to `src/entry.ts`
+- Verification: `clawdbot hire sales-pro` should download a preset.
 
-If Planning didn't replace this step, execute the tasks in `{@artifacts_path}/plan.md`, updating checkboxes as you go. Run planned tests/lint and record results in plan.md.
+### [ ] Task: Licensing - Implement `clawdbot register <license-key>`
+- Create `src/commands/register.ts`
+- Implement license storage and basic validation logic
+- Add command to `src/entry.ts`
+- Verification: `clawdbot register TEST-KEY` should store the key.
+
+### [ ] Task: Licensing - Implement Gatekeeping
+- Update `src/agents/pi-embedded-runner.ts` (or relevant runner) to check license status before execution.
+- Verification: Agent should fail to run without a valid license.
+
+### [ ] Task: Dashboard - Add Agent Control RPC Methods
+- Update `src/gateway/server-methods/agents.ts` with `agents.start`, `agents.stop`, `agents.restart`.
+- Verification: Test via WebSocket or `clawdbot-rpc`.
+
+### [ ] Task: Activity Feed - Implement Activity Logger
+- Create `src/logging/activity.ts`
+- Intercept key agent events and log as "Business Actions".
+- Verification: Verify activity logs are generated during agent runs.
+
+### [ ] Task: UI - Create Digital Employee Dashboard
+- Create `ui/src/ui/views/dashboard.ts`
+- Implement simplified UI with agent controls and activity feed.
+- Update `ui/src/ui/app.ts` to include the new view.
+- Verification: Open dashboard in browser and verify UI.
+
+### [ ] Task: Onboarding - Update Wizard
+- Update `src/wizard/onboarding.ts` to include license registration and initial agent hiring.
+- Verification: Run `clawdbot onboard` and verify flow.
+
+### [ ] Task: Final Verification & Lint
+- Run `pnpm lint`, `pnpm build`, and tests.
+- Verification: All checks should pass.
+

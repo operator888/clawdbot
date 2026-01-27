@@ -18,6 +18,8 @@ import type {
   SessionsListResult,
   SkillStatusReport,
   StatusSummary,
+  ActivityLogEntry,
+  WizardStatus,
 } from "./types";
 import type { ChatAttachment, ChatQueueItem, CronFormState } from "./ui-types";
 import type { EventLogEntry } from "./app-events";
@@ -145,6 +147,8 @@ export type AppViewState = {
   logsLevelFilters: Record<LogLevel, boolean>;
   logsAutoFollow: boolean;
   logsTruncated: boolean;
+  activityLogs: ActivityLogEntry[];
+  wizardStatus: WizardStatus | null;
   client: GatewayBrowserClient | null;
   connect: () => void;
   setTab: (tab: Tab) => void;
@@ -153,6 +157,10 @@ export type AppViewState = {
   loadOverview: () => Promise<void>;
   loadAssistantIdentity: () => Promise<void>;
   loadCron: () => Promise<void>;
+  handleActivityEvent: (payload: any) => void;
+  handleWizardStart: (mode?: string) => Promise<void>;
+  handleWizardNext: (answer?: any) => Promise<void>;
+  handleWizardCancel: () => Promise<void>;
   handleWhatsAppStart: (force: boolean) => Promise<void>;
   handleWhatsAppWait: () => Promise<void>;
   handleWhatsAppLogout: () => Promise<void>;

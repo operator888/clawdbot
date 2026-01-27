@@ -104,3 +104,10 @@ export const WakeParamsSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+
+export const AgentControlParamsSchema = Type.Object(
+  {
+    agentId: NonEmptyString,
+  },
+  { additionalProperties: false },
+);

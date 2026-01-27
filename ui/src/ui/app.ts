@@ -23,10 +23,18 @@ import type {
   SkillStatusReport,
   StatusSummary,
   NostrProfile,
+  ActivityLogEntry,
+  WizardStatus,
 } from "./types";
 import { type ChatAttachment, type ChatQueueItem, type CronFormState } from "./ui-types";
 import type { EventLogEntry } from "./app-events";
 import { DEFAULT_CRON_FORM, DEFAULT_LOG_LEVEL_FILTERS } from "./app-defaults";
+import { handleActivityEvent as handleActivityEventInternal } from "./controllers/activity";
+import {
+  startWizard as startWizardInternal,
+  nextWizard as nextWizardInternal,
+  cancelWizard as cancelWizardInternal,
+} from "./controllers/wizard";
 import type {
   ExecApprovalsFile,
   ExecApprovalsSnapshot,
@@ -106,6 +114,8 @@ export class ClawdbotApp extends LitElement {
   @state() theme: ThemeMode = this.settings.theme ?? "system";
   @state() themeResolved: ResolvedTheme = "dark";
   @state() hello: GatewayHelloOk | null = null;
+  @state() activityLogs: ActivityLogEntry[] = [];
+  @state() wizardStatus: WizardStatus | null = null;
   @state() lastError: string | null = null;
   @state() eventLog: EventLogEntry[] = [];
   private eventLogBuffer: EventLogEntry[] = [];
@@ -477,6 +487,22 @@ export class ClawdbotApp extends LitElement {
     const newRatio = Math.max(0.4, Math.min(0.7, ratio));
     this.splitRatio = newRatio;
     this.applySettings({ ...this.settings, splitRatio: newRatio });
+  }
+
+  handleActivityEvent(payload: any) {
+    handleActivityEventInternal(this, payload);
+  }
+
+  async handleWizardStart(mode?: string) {
+    await startWizardInternal(this, mode);
+  }
+
+  async handleWizardNext(answer?: any) {
+    await nextWizardInternal(this, answer);
+  }
+
+  async handleWizardCancel() {
+    await cancelWizardInternal(this);
   }
 
   render() {

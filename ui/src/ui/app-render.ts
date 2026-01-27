@@ -40,6 +40,8 @@ import { renderInstances } from "./views/instances";
 import { renderLogs } from "./views/logs";
 import { renderNodes } from "./views/nodes";
 import { renderOverview } from "./views/overview";
+import { renderDashboard } from "./views/dashboard";
+import { renderOnboarding } from "./views/onboarding";
 import { renderSessions } from "./views/sessions";
 import { renderExecApprovalPrompt } from "./views/exec-approval";
 import {
@@ -204,6 +206,14 @@ export function renderApp(state: AppViewState) {
             ${isChat ? renderChatControls(state) : nothing}
           </div>
         </section>
+
+        ${state.tab === "dashboard"
+          ? renderDashboard({
+              agentsList: state.agentsList,
+              activityLogs: state.activityLogs,
+              onHireAgent: () => state.setTab("skills"),
+            })
+          : nothing}
 
         ${state.tab === "overview"
           ? renderOverview({
@@ -577,6 +587,38 @@ export function renderApp(state: AppViewState) {
             })
           : nothing}
       </main>
+
+      ${state.onboarding || state.wizardStatus
+        ? html`
+            <div class="onboarding-overlay">
+              ${renderOnboarding({
+                status: state.wizardStatus,
+                onStart: (mode) => state.handleWizardStart(mode),
+                onNext: (answer) => state.handleWizardNext(answer),
+                onCancel: () => {
+                  state.handleWizardCancel();
+                  state.onboarding = false;
+                  const url = new URL(window.location.href);
+                  url.searchParams.delete("onboarding");
+                  window.history.replaceState({}, "", url.toString());
+                },
+              })}
+            </div>
+            <style>
+              .onboarding-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: var(--bg);
+                z-index: 2000;
+                overflow-y: auto;
+              }
+            </style>
+          `
+        : nothing}
+
       ${renderExecApprovalPrompt(state)}
     </div>
   `;

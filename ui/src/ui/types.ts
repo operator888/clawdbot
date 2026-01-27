@@ -512,6 +512,28 @@ export type SkillStatusReport = {
 
 export type StatusSummary = Record<string, unknown>;
 
+export type ActivityLogEntry = {
+  runId: string;
+  message: string;
+  ts: number;
+  data?: Record<string, unknown>;
+};
+
+export type WizardStatus = {
+  sessionId: string;
+  stepId?: string;
+  done: boolean;
+  prompt?: {
+    type: string;
+    message: string;
+    options?: Array<{ label: string; value: unknown }>;
+    initialValue?: unknown;
+    validation?: string;
+  };
+  status: "running" | "completed" | "cancelled" | "error";
+  error?: string | null;
+};
+
 export type HealthSnapshot = Record<string, unknown>;
 
 export type LogLevel =

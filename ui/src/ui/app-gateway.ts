@@ -167,9 +167,13 @@ function handleGatewayEventUnsafe(host: GatewayHost, evt: GatewayEventFrame) {
 
   if (evt.event === "agent") {
     if (host.onboarding) return;
+    const payload = evt.payload as AgentEventPayload | undefined;
+    if (payload?.stream === "activity") {
+      (host as any).handleActivityEvent(payload);
+    }
     handleAgentEvent(
       host as unknown as Parameters<typeof handleAgentEvent>[0],
-      evt.payload as AgentEventPayload | undefined,
+      payload,
     );
     return;
   }
