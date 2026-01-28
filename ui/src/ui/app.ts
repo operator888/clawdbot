@@ -86,6 +86,7 @@ import {
 } from "./app-channels";
 import type { NostrProfileFormState } from "./views/channels.nostr-profile-form";
 import { loadAssistantIdentity as loadAssistantIdentityInternal } from "./controllers/assistant-identity";
+import { startAgent, stopAgent, restartAgent } from "./controllers/agents";
 
 declare global {
   interface Window {

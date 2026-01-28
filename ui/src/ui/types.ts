@@ -324,6 +324,7 @@ export type GatewaySessionsDefaults = {
 export type GatewayAgentRow = {
   id: string;
   name?: string;
+  enabled?: boolean;
   identity?: {
     name?: string;
     theme?: string;

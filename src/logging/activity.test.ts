@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { initializeActivityTranslator, logActivity } from "./activity.js";
+import { initializeActivityTranslator } from "./activity.js";
 import { emitAgentEvent, onAgentEvent } from "../infra/agent-events.js";
 
 describe("activity logger", () => {

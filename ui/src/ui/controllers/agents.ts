@@ -23,3 +23,33 @@ export async function loadAgents(state: AgentsState) {
     state.agentsLoading = false;
   }
 }
+
+export async function startAgent(state: AgentsState, agentId: string) {
+  if (!state.client || !state.connected) return;
+  try {
+    await state.client.request("agents.start", { agentId });
+    await loadAgents(state);
+  } catch (err) {
+    state.agentsError = String(err);
+  }
+}
+
+export async function stopAgent(state: AgentsState, agentId: string) {
+  if (!state.client || !state.connected) return;
+  try {
+    await state.client.request("agents.stop", { agentId });
+    await loadAgents(state);
+  } catch (err) {
+    state.agentsError = String(err);
+  }
+}
+
+export async function restartAgent(state: AgentsState, agentId: string) {
+  if (!state.client || !state.connected) return;
+  try {
+    await state.client.request("agents.restart", { agentId });
+    await loadAgents(state);
+  } catch (err) {
+    state.agentsError = String(err);
+  }
+}

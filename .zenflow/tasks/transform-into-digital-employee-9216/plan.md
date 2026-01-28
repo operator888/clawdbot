@@ -66,7 +66,7 @@ Save to `{@artifacts_path}/plan.md`.
 - Update `src/agents/pi-embedded-runner.ts` (or relevant runner) to check license status before execution.
 - Verification: Agent should fail to run without a valid license.
 
-### [ ] Task: Dashboard - Add Agent Control RPC Methods
+### [x] Task: Dashboard - Add Agent Control RPC Methods
 <!-- chat-id: e7693a61-af8e-42c9-bfb1-4f5bac7036bf -->
 - Update `src/gateway/server-methods/agents.ts` with `agents.start`, `agents.stop`, `agents.restart`.
 - Verification: Test via WebSocket or `clawdbot-rpc`.
@@ -77,7 +77,8 @@ Save to `{@artifacts_path}/plan.md`.
 - Intercept key agent events and log as "Business Actions".
 - Verification: Verify activity logs are generated during agent runs.
 
-### [ ] Task: UI - Create Digital Employee Dashboard
+### [x] Task: UI - Create Digital Employee Dashboard
+<!-- chat-id: 8e8d9d2a-72c8-4890-b47c-aeb920fe8a33 -->
 - Create `ui/src/ui/views/dashboard.ts`
 - Implement simplified UI with agent controls and activity feed.
 - Update `ui/src/ui/app.ts` to include the new view.

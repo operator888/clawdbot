@@ -212,6 +212,9 @@ export function renderApp(state: AppViewState) {
               agentsList: state.agentsList,
               activityLogs: state.activityLogs,
               onHireAgent: () => state.setTab("skills"),
+              onStartAgent: (agentId) => state.handleStartAgent(agentId),
+              onStopAgent: (agentId) => state.handleStopAgent(agentId),
+              onRestartAgent: (agentId) => state.handleRestartAgent(agentId),
             })
           : nothing}
 

@@ -7,6 +7,9 @@ export type DashboardProps = {
   agentsList: AgentsListResult | null;
   activityLogs: ActivityLogEntry[];
   onHireAgent: () => void;
+  onStartAgent: (agentId: string) => void;
+  onStopAgent: (agentId: string) => void;
+  onRestartAgent: (agentId: string) => void;
 };
 
 export function renderDashboard(props: DashboardProps) {
@@ -89,9 +92,25 @@ export function renderDashboard(props: DashboardProps) {
                         <div class="agent-info">
                           <div class="agent-name">${agent.identity?.name || agent.name || agent.id}</div>
                           <div class="agent-status flex items-center gap-1">
-                            <span class="statusDot ok"></span>
-                            <span class="muted">Ready to work</span>
+                            <span class="statusDot ${agent.enabled !== false ? "ok" : ""}"></span>
+                            <span class="muted">${agent.enabled !== false ? "Running" : "Stopped"}</span>
                           </div>
+                        </div>
+                        <div class="agent-actions flex gap-1">
+                          ${agent.enabled !== false
+                            ? html`
+                                <button class="btn btn--icon" title="Stop" @click=${() => props.onStopAgent(agent.id)}>
+                                  ${icons.stop}
+                                </button>
+                                <button class="btn btn--icon" title="Restart" @click=${() => props.onRestartAgent(agent.id)}>
+                                  ${icons.refresh}
+                                </button>
+                              `
+                            : html`
+                                <button class="btn btn--icon" title="Start" @click=${() => props.onStartAgent(agent.id)}>
+                                  ${icons.play}
+                                </button>
+                              `}
                         </div>
                       </div>
                     `,
