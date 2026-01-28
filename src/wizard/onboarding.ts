@@ -40,6 +40,7 @@ import { defaultRuntime } from "../runtime.js";
 import { resolveUserPath } from "../utils.js";
 import { finalizeOnboardingWizard } from "./onboarding.finalize.js";
 import { configureGatewayForOnboarding } from "./onboarding.gateway-config.js";
+import { promptAgentHiring, promptLicenseRegistration } from "./onboarding.platform.js";
 import type { QuickstartGatewayDefaults, WizardFlow } from "./onboarding.types.js";
 import { WizardCancelledError, type WizardPrompter } from "./prompts.js";
 
@@ -142,6 +143,15 @@ export async function runOnboardingWizard(
       ],
       initialValue: "quickstart",
     })) as "quickstart" | "advanced");
+
+  if (!baseConfig.license?.key) {
+    await promptLicenseRegistration({ prompter, runtime });
+    // Re-read snapshot to get the updated config with license
+    const updatedSnapshot = await readConfigFileSnapshot();
+    if (updatedSnapshot.valid) {
+      baseConfig = updatedSnapshot.config;
+    }
+  }
 
   if (opts.mode === "remote" && flow === "quickstart") {
     await prompter.note(
@@ -434,6 +444,14 @@ export async function runOnboardingWizard(
 
   // Setup hooks (session memory on /new)
   nextConfig = await setupInternalHooks(nextConfig, runtime, prompter);
+
+  // Prompt to hire digital employees
+  await promptAgentHiring({ prompter, runtime });
+  // Re-read snapshot to get the updated config with hired agents
+  const finalSnapshot = await readConfigFileSnapshot();
+  if (finalSnapshot.valid) {
+    nextConfig = finalSnapshot.config;
+  }
 
   nextConfig = applyWizardMetadata(nextConfig, { command: "onboard", mode });
   await writeConfigFile(nextConfig);

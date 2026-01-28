@@ -84,11 +84,12 @@ Save to `{@artifacts_path}/plan.md`.
 - Update `ui/src/ui/app.ts` to include the new view.
 - Verification: Open dashboard in browser and verify UI.
 
-### [ ] Task: Onboarding - Update Wizard
+### [x] Task: Onboarding - Update Wizard
+<!-- chat-id: 8575cec2-daef-4a55-9d6f-968de80aa044 -->
 - Update `src/wizard/onboarding.ts` to include license registration and initial agent hiring.
 - Verification: Run `clawdbot onboard` and verify flow.
 
-### [ ] Task: Final Verification & Lint
+### [x] Task: Final Verification & Lint
 - Run `pnpm lint`, `pnpm build`, and tests.
 - Verification: All checks should pass.
 
