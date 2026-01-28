@@ -19,7 +19,7 @@ export type ToolStreamEntry = {
   sessionKey?: string;
   name: string;
   args?: unknown;
-  output?: string;
+  output?: string | null;
   startedAt: number;
   updatedAt: number;
   message: Record<string, unknown>;
@@ -215,7 +215,7 @@ export function handleAgentEvent(host: ToolStreamHost, payload?: AgentEventPaylo
   const now = Date.now();
   let entry = host.toolStreamById.get(toolCallId);
   if (!entry) {
-    entry = {
+    const newEntry: ToolStreamEntry = {
       toolCallId,
       runId: payload.runId,
       sessionKey,
@@ -226,8 +226,9 @@ export function handleAgentEvent(host: ToolStreamHost, payload?: AgentEventPaylo
       updatedAt: now,
       message: {},
     };
-    host.toolStreamById.set(toolCallId, entry);
+    host.toolStreamById.set(toolCallId, newEntry);
     host.toolStreamOrder.push(toolCallId);
+    entry = newEntry;
   } else {
     entry.name = name;
     if (args !== undefined) entry.args = args;

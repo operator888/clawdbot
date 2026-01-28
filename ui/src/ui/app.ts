@@ -61,6 +61,7 @@ import {
 import {
   applySettings as applySettingsInternal,
   loadCron as loadCronInternal,
+  loadDashboard as loadDashboardInternal,
   loadOverview as loadOverviewInternal,
   setTab as setTabInternal,
   setTheme as setThemeInternal,
@@ -70,6 +71,8 @@ import {
   handleAbortChat as handleAbortChatInternal,
   handleSendChat as handleSendChatInternal,
   removeQueuedMessage as removeQueuedMessageInternal,
+  selectQueuedMessage as selectQueuedMessageInternal,
+  dropQueuedMessage as dropQueuedMessageInternal,
 } from "./app-chat";
 import {
   handleChannelConfigReload as handleChannelConfigReloadInternal,
@@ -87,6 +90,42 @@ import {
 import type { NostrProfileFormState } from "./views/channels.nostr-profile-form";
 import { loadAssistantIdentity as loadAssistantIdentityInternal } from "./controllers/assistant-identity";
 import { startAgent, stopAgent, restartAgent } from "./controllers/agents";
+import { deleteSession, loadSessions, patchSession } from "./controllers/sessions";
+import {
+  installSkill,
+  loadSkills,
+  saveSkillApiKey,
+  updateSkillEdit,
+  updateSkillEnabled,
+  type SkillMessage,
+} from "./controllers/skills";
+import { loadNodes } from "./controllers/nodes";
+import {
+  loadConfig,
+  loadConfigSchema,
+  saveConfig,
+  applyConfig,
+  runUpdate,
+  updateConfigFormValue,
+} from "./controllers/config";
+import {
+  toggleCronJob,
+  runCronJob,
+  removeCronJob,
+  addCronJob,
+  loadCronRuns,
+} from "./controllers/cron";
+import {
+  loadLogs,
+} from "./controllers/logs";
+import {
+  loadDebug,
+  callDebugMethod,
+} from "./controllers/debug";
+import {
+  loadPresence,
+} from "./controllers/presence";
+import type { AppViewState } from "./app-view-state";
 
 declare global {
   interface Window {
@@ -106,7 +145,7 @@ function resolveOnboardingMode(): boolean {
 }
 
 @customElement("clawdbot-app")
-export class ClawdbotApp extends LitElement {
+export class ClawdbotApp extends LitElement implements AppViewState {
   @state() settings: UiSettings = loadSettings();
   @state() password = "";
   @state() tab: Tab = "chat";
@@ -119,7 +158,7 @@ export class ClawdbotApp extends LitElement {
   @state() wizardStatus: WizardStatus | null = null;
   @state() lastError: string | null = null;
   @state() eventLog: EventLogEntry[] = [];
-  private eventLogBuffer: EventLogEntry[] = [];
+  eventLogBuffer: EventLogEntry[] = [];
   private toolStreamSyncTimer: number | null = null;
   private sidebarCloseTimer: number | null = null;
 
@@ -260,7 +299,7 @@ export class ClawdbotApp extends LitElement {
   client: GatewayBrowserClient | null = null;
   private chatScrollFrame: number | null = null;
   private chatScrollTimeout: number | null = null;
-  private chatHasAutoScrolled = false;
+  chatHasAutoScrolled = false;
   private chatUserNearBottom = true;
   private nodesPollInterval: number | null = null;
   private logsPollInterval: number | null = null;
@@ -273,8 +312,8 @@ export class ClawdbotApp extends LitElement {
     onPopStateInternal(
       this as unknown as Parameters<typeof onPopStateInternal>[0],
     );
-  private themeMedia: MediaQueryList | null = null;
-  private themeMediaHandler: ((event: MediaQueryListEvent) => void) | null = null;
+  themeMedia: MediaQueryList | null = null;
+  themeMediaHandler: ((event: MediaQueryListEvent) => void) | null = null;
   private topbarObserver: ResizeObserver | null = null;
 
   createRenderRoot() {
@@ -365,6 +404,24 @@ export class ClawdbotApp extends LitElement {
     await loadOverviewInternal(
       this as unknown as Parameters<typeof loadOverviewInternal>[0],
     );
+  }
+
+  async loadDashboard() {
+    await loadDashboardInternal(
+      this as unknown as Parameters<typeof loadDashboardInternal>[0],
+    );
+  }
+
+  async handleStartAgent(agentId: string) {
+    await startAgent(this, agentId);
+  }
+
+  async handleStopAgent(agentId: string) {
+    await stopAgent(this, agentId);
+  }
+
+  async handleRestartAgent(agentId: string) {
+    await restartAgent(this, agentId);
   }
 
   async loadCron() {
@@ -504,6 +561,174 @@ export class ClawdbotApp extends LitElement {
 
   async handleWizardCancel() {
     await cancelWizardInternal(this);
+  }
+
+  async handleConfigLoad() {
+    await loadConfig(this as any);
+    await loadConfigSchema(this as any);
+  }
+
+  async handleConfigSave() {
+    await saveConfig(this as any);
+  }
+
+  async handleConfigApply() {
+    await applyConfig(this as any);
+  }
+
+  handleConfigFormUpdate(path: string, value: unknown) {
+    const segments = path.split(".").map((s) => (isNaN(Number(s)) ? s : Number(s)));
+    updateConfigFormValue(this as any, segments, value);
+  }
+
+  handleConfigFormModeChange(mode: "form" | "raw") {
+    this.configFormMode = mode;
+  }
+
+  handleConfigRawChange(raw: string) {
+    this.configRaw = raw;
+    this.configFormDirty = true;
+  }
+
+  async handleInstallSkill(key: string, name: string, installId: string) {
+    await installSkill(this as any, key, name, installId);
+  }
+
+  async handleUpdateSkill(key: string, name: string, installId: string) {
+    await installSkill(this as any, key, name, installId); // update is often same as install
+  }
+
+  async handleToggleSkillEnabled(key: string, enabled: boolean) {
+    await updateSkillEnabled(this as any, key, enabled);
+  }
+
+  handleUpdateSkillEdit(key: string, value: string) {
+    updateSkillEdit(this as any, key, value);
+  }
+
+  async handleSaveSkillApiKey(key: string) {
+    await saveSkillApiKey(this as any, key);
+  }
+
+  async handleCronToggle(job: CronJob, enabled: boolean) {
+    await toggleCronJob(this as any, job, enabled);
+  }
+
+  async handleCronRun(job: CronJob) {
+    await runCronJob(this as any, job);
+  }
+
+  async handleCronRemove(job: CronJob) {
+    await removeCronJob(this as any, job);
+  }
+
+  async handleCronAdd() {
+    await addCronJob(this as any);
+  }
+
+  async handleCronRunsLoad(jobId: string) {
+    await loadCronRuns(this as any, jobId);
+  }
+
+  handleCronFormUpdate(path: string, value: unknown) {
+    const segments = path.split(".").map((s) => (isNaN(Number(s)) ? s : Number(s)));
+    // Implement or import cron form update
+    const next = { ...this.cronForm };
+    let curr: any = next;
+    for (let i = 0; i < segments.length - 1; i++) {
+      curr = curr[segments[i]];
+    }
+    curr[segments[segments.length - 1]] = value;
+    this.cronForm = next;
+  }
+
+  async handleSessionsLoad() {
+    await loadSessions(this as any);
+  }
+
+  async handleSessionsPatch(key: string, patch: any) {
+    await patchSession(this as any, key, patch);
+  }
+
+  async handleLoadNodes() {
+    await loadNodes(this as any);
+  }
+
+  async handleLoadPresence() {
+    await loadPresence(this as any);
+  }
+
+  async handleLoadSkills() {
+    await loadSkills(this as any);
+  }
+
+  async handleLoadDebug() {
+    await loadDebug(this as any);
+  }
+
+  async handleLoadLogs() {
+    await loadLogs(this as any);
+  }
+
+  async handleDebugCall() {
+    await callDebugMethod(this as any);
+  }
+
+  async handleRunUpdate() {
+    await runUpdate(this as any);
+  }
+
+  async handleChatSend() {
+    await this.handleSendChat();
+  }
+
+  async handleChatAbort() {
+    await this.handleAbortChat();
+  }
+
+  handleChatSelectQueueItem(id: string) {
+    selectQueuedMessageInternal(this, id);
+  }
+
+  handleChatDropQueueItem(id: string) {
+    dropQueuedMessageInternal(this, id);
+  }
+
+  handleChatClearQueue() {
+    this.chatQueue = [];
+  }
+
+  handleLogsFilterChange(next: string) {
+    this.logsFilterText = next;
+    // Potentially trigger reload
+  }
+
+  handleLogsLevelFilterToggle(level: LogLevel) {
+    const next = { ...this.logsLevelFilters };
+    next[level] = !next[level];
+    this.logsLevelFilters = next;
+  }
+
+  handleLogsAutoFollowToggle(next: boolean) {
+    this.logsAutoFollow = next;
+  }
+
+  async handleCallDebugMethod(method: string, params: string) {
+    this.debugCallMethod = method;
+    this.debugCallParams = params;
+    await callDebugMethod(this as any);
+  }
+
+  setPassword(next: string) {
+    this.password = next;
+  }
+
+  setSessionKey(next: string) {
+    this.sessionKey = next;
+  }
+
+  setChatMessage(next: string) {
+    this.chatMessage = next;
   }
 
   render() {

@@ -112,6 +112,18 @@ export function removeQueuedMessage(host: ChatHost, id: string) {
   host.chatQueue = host.chatQueue.filter((item) => item.id !== id);
 }
 
+export function selectQueuedMessage(host: ChatHost, id: string) {
+  const item = host.chatQueue.find((i) => i.id === id);
+  if (!item) return;
+  host.chatMessage = item.text;
+  host.chatAttachments = item.attachments ? [...item.attachments] : [];
+  host.chatQueue = host.chatQueue.filter((i) => i.id !== id);
+}
+
+export function dropQueuedMessage(host: ChatHost, id: string) {
+  host.chatQueue = host.chatQueue.filter((item) => item.id !== id);
+}
+
 export async function handleSendChat(
   host: ChatHost,
   messageOverride?: string,

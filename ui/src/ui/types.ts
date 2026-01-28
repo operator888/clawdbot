@@ -310,6 +310,8 @@ export type PresenceEntry = {
   deviceFamily?: string | null;
   modelIdentifier?: string | null;
   mode?: string | null;
+  roles?: string[] | null;
+  scopes?: string[] | null;
   lastInputSeconds?: number | null;
   reason?: string | null;
   text?: string | null;

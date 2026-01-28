@@ -9,6 +9,7 @@ import { loadExecApprovals } from "./controllers/exec-approvals";
 import { loadPresence } from "./controllers/presence";
 import { loadSessions } from "./controllers/sessions";
 import { loadSkills } from "./controllers/skills";
+import { loadAgents } from "./controllers/agents";
 import { inferBasePathFromPathname, normalizeBasePath, normalizePath, pathForTab, tabFromPath, type Tab } from "./navigation";
 import { saveSettings, type UiSettings } from "./storage";
 import { resolveTheme, type ResolvedTheme, type ThemeMode } from "./theme";
@@ -20,6 +21,7 @@ import type { ClawdbotApp } from "./app";
 
 type SettingsHost = {
   settings: UiSettings;
+  password: string;
   theme: ThemeMode;
   themeResolved: ResolvedTheme;
   applySessionKey: string;
@@ -142,6 +144,7 @@ export function setTheme(
 }
 
 export async function refreshActiveTab(host: SettingsHost) {
+  if (host.tab === "dashboard") await loadDashboard(host);
   if (host.tab === "overview") await loadOverview(host);
   if (host.tab === "channels") await loadChannelsTab(host);
   if (host.tab === "instances") await loadPresence(host as unknown as ClawdbotApp);
@@ -312,7 +315,12 @@ export async function loadOverview(host: SettingsHost) {
     loadSessions(host as unknown as ClawdbotApp),
     loadCronStatus(host as unknown as ClawdbotApp),
     loadDebug(host as unknown as ClawdbotApp),
+    loadAgents(host as unknown as ClawdbotApp),
   ]);
+}
+
+export async function loadDashboard(host: SettingsHost) {
+  await loadAgents(host as unknown as ClawdbotApp);
 }
 
 export async function loadChannelsTab(host: SettingsHost) {
