@@ -108,6 +108,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/agent", "docs.clawd.bot/cli/agent
     .description("Add a new isolated agent")
     .option("--workspace <dir>", "Workspace directory for the new agent")
     .option("--model <id>", "Model id for this agent")
+    .option("--preset <id>", "Agent workspace preset (e.g. sales)")
     .option("--agent-dir <dir>", "Agent state directory for this agent")
     .option("--bind <channel[:accountId]>", "Route channel binding (repeatable)", collectOption, [])
     .option("--non-interactive", "Disable prompts; requires --workspace", false)
@@ -117,6 +118,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/agent", "docs.clawd.bot/cli/agent
         const hasFlags = hasExplicitOptions(command, [
           "workspace",
           "model",
+          "preset",
           "agentDir",
           "bind",
           "nonInteractive",
@@ -126,6 +128,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/agent", "docs.clawd.bot/cli/agent
             name: typeof name === "string" ? name : undefined,
             workspace: opts.workspace as string | undefined,
             model: opts.model as string | undefined,
+            preset: opts.preset as string | undefined,
             agentDir: opts.agentDir as string | undefined,
             bind: Array.isArray(opts.bind) ? (opts.bind as string[]) : undefined,
             nonInteractive: Boolean(opts.nonInteractive),

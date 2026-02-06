@@ -34,6 +34,7 @@ type AgentsAddOptions = {
   name?: string;
   workspace?: string;
   model?: string;
+  preset?: string;
   agentDir?: string;
   bind?: string[];
   nonInteractive?: boolean;
@@ -108,6 +109,7 @@ export async function agentsAddCommand(
       name: nameInput,
       workspace: workspaceDir,
       agentDir,
+      preset: opts.preset,
       ...(model ? { model } : {}),
     });
 
@@ -132,6 +134,7 @@ export async function agentsAddCommand(
     await ensureWorkspaceAndSessions(workspaceDir, quietRuntime, {
       skipBootstrap: Boolean(bindingResult.config.agents?.defaults?.skipBootstrap),
       agentId,
+      preset: opts.preset,
     });
 
     const payload = {
@@ -216,11 +219,25 @@ export async function agentsAddCommand(
     const workspaceDir = resolveUserPath(String(workspaceInput).trim() || workspaceDefault);
     const agentDir = resolveAgentDir(cfg, agentId);
 
+    let preset = opts.preset;
+    if (!preset) {
+      const presetChoice = await prompter.select({
+        message: "Select a workspace preset (optional)",
+        options: [
+          { value: "none", label: "None (Standard Agent)" },
+          { value: "sales", label: "Sales Specialist (Leads, Goals, CRM workflow)" },
+        ],
+        initialValue: "none",
+      });
+      preset = presetChoice === "none" ? undefined : String(presetChoice);
+    }
+
     let nextConfig = applyAgentConfig(cfg, {
       agentId,
       name: agentName,
       workspace: workspaceDir,
       agentDir,
+      preset,
     });
 
     const defaultAgentId = resolveDefaultAgentId(cfg);
@@ -338,6 +355,7 @@ export async function agentsAddCommand(
     await ensureWorkspaceAndSessions(workspaceDir, runtime, {
       skipBootstrap: Boolean(nextConfig.agents?.defaults?.skipBootstrap),
       agentId,
+      preset: opts.preset,
     });
 
     const payload = {

@@ -129,6 +129,7 @@ export function applyAgentConfig(
     workspace?: string;
     agentDir?: string;
     model?: string;
+    preset?: string;
   },
 ): ClawdbotConfig {
   const agentId = normalizeAgentId(params.agentId);
@@ -136,6 +137,8 @@ export function applyAgentConfig(
   const list = listAgentEntries(cfg);
   const index = findAgentEntryIndex(list, agentId);
   const base = index >= 0 ? list[index] : { id: agentId };
+  const preset = params.preset?.trim();
+
   const nextEntry: AgentEntry = {
     ...base,
     ...(name ? { name } : {}),
@@ -143,6 +146,20 @@ export function applyAgentConfig(
     ...(params.agentDir ? { agentDir: params.agentDir } : {}),
     ...(params.model ? { model: params.model } : {}),
   };
+
+  if (preset === "sales") {
+    nextEntry.tools = {
+      ...nextEntry.tools,
+      profile: "full",
+    };
+    nextEntry.heartbeat = {
+      ...nextEntry.heartbeat,
+      every: "30m",
+    };
+    if (!nextEntry.model) {
+      nextEntry.model = "anthropic/claude-3-5-sonnet-latest";
+    }
+  }
   const nextList = [...list];
   if (index >= 0) {
     nextList[index] = nextEntry;

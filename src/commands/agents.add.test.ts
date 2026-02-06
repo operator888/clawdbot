@@ -65,4 +65,33 @@ describe("agents add command", () => {
     expect(runtime.exit).toHaveBeenCalledWith(1);
     expect(configMocks.writeConfigFile).not.toHaveBeenCalled();
   });
+
+  it("applies sales preset defaults", async () => {
+    configMocks.readConfigFileSnapshot.mockResolvedValue({ ...baseSnapshot });
+
+    await agentsAddCommand(
+      {
+        name: "Sales",
+        workspace: "~/sales-ws",
+        preset: "sales",
+        nonInteractive: true,
+      },
+      runtime,
+    );
+
+    expect(configMocks.writeConfigFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        agents: expect.objectContaining({
+          list: expect.arrayContaining([
+            expect.objectContaining({
+              id: "sales",
+              tools: expect.objectContaining({ profile: "full" }),
+              heartbeat: expect.objectContaining({ every: "30m" }),
+              model: "anthropic/claude-3-5-sonnet-latest",
+            }),
+          ]),
+        }),
+      }),
+    );
+  });
 });

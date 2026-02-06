@@ -28,6 +28,10 @@ export const DEFAULT_HEARTBEAT_FILENAME = "HEARTBEAT.md";
 export const DEFAULT_BOOTSTRAP_FILENAME = "BOOTSTRAP.md";
 export const DEFAULT_MEMORY_FILENAME = "MEMORY.md";
 export const DEFAULT_MEMORY_ALT_FILENAME = "memory.md";
+export const DEFAULT_GOALS_FILENAME = "GOALS.md";
+export const DEFAULT_WORKFLOW_FILENAME = "WORKFLOW.md";
+export const DEFAULT_REQUIREMENTS_FILENAME = "REQUIREMENTS.md";
+export const DEFAULT_LEADS_FILENAME = "LEADS.csv";
 
 const TEMPLATE_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -44,12 +48,22 @@ function stripFrontMatter(content: string): string {
   return trimmed;
 }
 
-async function loadTemplate(name: string): Promise<string> {
-  const templatePath = path.join(TEMPLATE_DIR, name);
+async function loadTemplate(name: string, preset?: string): Promise<string> {
+  let templatePath = preset ? path.join(TEMPLATE_DIR, preset, name) : path.join(TEMPLATE_DIR, name);
   try {
     const content = await fs.readFile(templatePath, "utf-8");
     return stripFrontMatter(content);
   } catch {
+    if (preset) {
+      // Fallback to base template if preset template is missing
+      templatePath = path.join(TEMPLATE_DIR, name);
+      try {
+        const content = await fs.readFile(templatePath, "utf-8");
+        return stripFrontMatter(content);
+      } catch {
+        // Fall through to error
+      }
+    }
     throw new Error(
       `Missing workspace template: ${name} (${templatePath}). Ensure docs/reference/templates are packaged.`,
     );
@@ -65,7 +79,11 @@ export type WorkspaceBootstrapFileName =
   | typeof DEFAULT_HEARTBEAT_FILENAME
   | typeof DEFAULT_BOOTSTRAP_FILENAME
   | typeof DEFAULT_MEMORY_FILENAME
-  | typeof DEFAULT_MEMORY_ALT_FILENAME;
+  | typeof DEFAULT_MEMORY_ALT_FILENAME
+  | typeof DEFAULT_GOALS_FILENAME
+  | typeof DEFAULT_WORKFLOW_FILENAME
+  | typeof DEFAULT_REQUIREMENTS_FILENAME
+  | typeof DEFAULT_LEADS_FILENAME;
 
 export type WorkspaceBootstrapFile = {
   name: WorkspaceBootstrapFileName;
@@ -115,9 +133,18 @@ async function ensureGitRepo(dir: string, isBrandNewWorkspace: boolean) {
   }
 }
 
+async function tryLoadTemplate(name: string, preset?: string): Promise<string | null> {
+  try {
+    return await loadTemplate(name, preset);
+  } catch {
+    return null;
+  }
+}
+
 export async function ensureAgentWorkspace(params?: {
   dir?: string;
   ensureBootstrapFiles?: boolean;
+  preset?: string;
 }): Promise<{
   dir: string;
   agentsPath?: string;
@@ -127,6 +154,10 @@ export async function ensureAgentWorkspace(params?: {
   userPath?: string;
   heartbeatPath?: string;
   bootstrapPath?: string;
+  goalsPath?: string;
+  workflowPath?: string;
+  requirementsPath?: string;
+  leadsPath?: string;
 }> {
   const rawDir = params?.dir?.trim() ? params.dir.trim() : DEFAULT_AGENT_WORKSPACE_DIR;
   const dir = resolveUserPath(rawDir);
@@ -141,6 +172,10 @@ export async function ensureAgentWorkspace(params?: {
   const userPath = path.join(dir, DEFAULT_USER_FILENAME);
   const heartbeatPath = path.join(dir, DEFAULT_HEARTBEAT_FILENAME);
   const bootstrapPath = path.join(dir, DEFAULT_BOOTSTRAP_FILENAME);
+  const goalsPath = path.join(dir, DEFAULT_GOALS_FILENAME);
+  const workflowPath = path.join(dir, DEFAULT_WORKFLOW_FILENAME);
+  const requirementsPath = path.join(dir, DEFAULT_REQUIREMENTS_FILENAME);
+  const leadsPath = path.join(dir, DEFAULT_LEADS_FILENAME);
 
   const isBrandNewWorkspace = await (async () => {
     const paths = [agentsPath, soulPath, toolsPath, identityPath, userPath, heartbeatPath];
@@ -157,13 +192,15 @@ export async function ensureAgentWorkspace(params?: {
     return existing.every((v) => !v);
   })();
 
-  const agentsTemplate = await loadTemplate(DEFAULT_AGENTS_FILENAME);
-  const soulTemplate = await loadTemplate(DEFAULT_SOUL_FILENAME);
-  const toolsTemplate = await loadTemplate(DEFAULT_TOOLS_FILENAME);
-  const identityTemplate = await loadTemplate(DEFAULT_IDENTITY_FILENAME);
-  const userTemplate = await loadTemplate(DEFAULT_USER_FILENAME);
-  const heartbeatTemplate = await loadTemplate(DEFAULT_HEARTBEAT_FILENAME);
-  const bootstrapTemplate = await loadTemplate(DEFAULT_BOOTSTRAP_FILENAME);
+  const preset = params?.preset;
+
+  const agentsTemplate = await loadTemplate(DEFAULT_AGENTS_FILENAME, preset);
+  const soulTemplate = await loadTemplate(DEFAULT_SOUL_FILENAME, preset);
+  const toolsTemplate = await loadTemplate(DEFAULT_TOOLS_FILENAME, preset);
+  const identityTemplate = await loadTemplate(DEFAULT_IDENTITY_FILENAME, preset);
+  const userTemplate = await loadTemplate(DEFAULT_USER_FILENAME, preset);
+  const heartbeatTemplate = await loadTemplate(DEFAULT_HEARTBEAT_FILENAME, preset);
+  const bootstrapTemplate = await loadTemplate(DEFAULT_BOOTSTRAP_FILENAME, preset);
 
   await writeFileIfMissing(agentsPath, agentsTemplate);
   await writeFileIfMissing(soulPath, soulTemplate);
@@ -171,6 +208,22 @@ export async function ensureAgentWorkspace(params?: {
   await writeFileIfMissing(identityPath, identityTemplate);
   await writeFileIfMissing(userPath, userTemplate);
   await writeFileIfMissing(heartbeatPath, heartbeatTemplate);
+
+  // Bootstrap extra files if they exist in the preset
+  const extraFiles: Array<{ name: WorkspaceBootstrapFileName; path: string }> = [
+    { name: DEFAULT_GOALS_FILENAME, path: goalsPath },
+    { name: DEFAULT_WORKFLOW_FILENAME, path: workflowPath },
+    { name: DEFAULT_REQUIREMENTS_FILENAME, path: requirementsPath },
+    { name: DEFAULT_LEADS_FILENAME, path: leadsPath },
+  ];
+
+  for (const extra of extraFiles) {
+    const content = await tryLoadTemplate(extra.name, preset);
+    if (content) {
+      await writeFileIfMissing(extra.path, content);
+    }
+  }
+
   if (isBrandNewWorkspace) {
     await writeFileIfMissing(bootstrapPath, bootstrapTemplate);
   }
@@ -185,6 +238,10 @@ export async function ensureAgentWorkspace(params?: {
     userPath,
     heartbeatPath,
     bootstrapPath,
+    goalsPath,
+    workflowPath,
+    requirementsPath,
+    leadsPath,
   };
 }
 
@@ -219,6 +276,28 @@ async function resolveMemoryBootstrapEntries(
     deduped.push(entry);
   }
   return deduped;
+}
+
+async function resolveExtraBootstrapEntries(
+  resolvedDir: string,
+): Promise<Array<{ name: WorkspaceBootstrapFileName; filePath: string }>> {
+  const candidates: WorkspaceBootstrapFileName[] = [
+    DEFAULT_GOALS_FILENAME,
+    DEFAULT_WORKFLOW_FILENAME,
+    DEFAULT_REQUIREMENTS_FILENAME,
+    DEFAULT_LEADS_FILENAME,
+  ];
+  const entries: Array<{ name: WorkspaceBootstrapFileName; filePath: string }> = [];
+  for (const name of candidates) {
+    const filePath = path.join(resolvedDir, name);
+    try {
+      await fs.access(filePath);
+      entries.push({ name, filePath });
+    } catch {
+      // optional
+    }
+  }
+  return entries;
 }
 
 export async function loadWorkspaceBootstrapFiles(dir: string): Promise<WorkspaceBootstrapFile[]> {
@@ -259,6 +338,7 @@ export async function loadWorkspaceBootstrapFiles(dir: string): Promise<Workspac
   ];
 
   entries.push(...(await resolveMemoryBootstrapEntries(resolvedDir)));
+  entries.push(...(await resolveExtraBootstrapEntries(resolvedDir)));
 
   const result: WorkspaceBootstrapFile[] = [];
   for (const entry of entries) {
