@@ -25,6 +25,7 @@ import type {
   NostrProfile,
   ActivityLogEntry,
   WizardStatus,
+  MarketplaceAgent,
 } from "./types";
 import { type ChatAttachment, type ChatQueueItem, type CronFormState } from "./ui-types";
 import type { EventLogEntry } from "./app-events";
@@ -90,6 +91,7 @@ import {
 import type { NostrProfileFormState } from "./views/channels.nostr-profile-form";
 import { loadAssistantIdentity as loadAssistantIdentityInternal } from "./controllers/assistant-identity";
 import { startAgent, stopAgent, restartAgent } from "./controllers/agents";
+import { loadMarketplace, hireAgent } from "./controllers/marketplace";
 import { deleteSession, loadSessions, patchSession } from "./controllers/sessions";
 import {
   installSkill,
@@ -155,6 +157,9 @@ export class ClawdbotApp extends LitElement implements AppViewState {
   @state() themeResolved: ResolvedTheme = "dark";
   @state() hello: GatewayHelloOk | null = null;
   @state() activityLogs: ActivityLogEntry[] = [];
+  @state() hiringInProgress: string | null = null;
+  @state() showUpgradeModal: string | null = null;
+  @state() showDetailsModal: string | null = null;
   @state() wizardStatus: WizardStatus | null = null;
   @state() lastError: string | null = null;
   @state() eventLog: EventLogEntry[] = [];
@@ -244,6 +249,12 @@ export class ClawdbotApp extends LitElement implements AppViewState {
   @state() agentsLoading = false;
   @state() agentsList: AgentsListResult | null = null;
   @state() agentsError: string | null = null;
+
+  @state() marketplaceLoading = false;
+  @state() marketplaceAgents: MarketplaceAgent[] = [];
+  @state() marketplaceError: string | null = null;
+  @state() marketplaceSearchQuery = "";
+  @state() marketplaceSelectedCategory = "All";
 
   @state() sessionsLoading = false;
   @state() sessionsResult: SessionsListResult | null = null;
@@ -422,6 +433,35 @@ export class ClawdbotApp extends LitElement implements AppViewState {
 
   async handleRestartAgent(agentId: string) {
     await restartAgent(this, agentId);
+  }
+
+  async handleHireAgent(agentId: string) {
+    const agent = this.marketplaceAgents.find(a => a.id === agentId);
+    if (agent && agent.entitled === false) {
+      this.showUpgradeModal = agentId;
+      return;
+    }
+    await hireAgent(this, agentId);
+  }
+
+  handleCloseUpgradeModal() {
+    this.showUpgradeModal = null;
+  }
+
+  handleViewDetails(agentId: string | null) {
+    this.showDetailsModal = agentId;
+  }
+
+  async handleLoadMarketplace() {
+    await loadMarketplace(this);
+  }
+
+  handleMarketplaceSearch(query: string) {
+    this.marketplaceSearchQuery = query;
+  }
+
+  handleMarketplaceCategoryChange(category: string) {
+    this.marketplaceSelectedCategory = category;
   }
 
   async loadCron() {

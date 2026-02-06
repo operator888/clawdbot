@@ -1,4 +1,4 @@
-import { Type } from "@sinclair/typebox";
+import { type Static, Type } from "@sinclair/typebox";
 
 import { NonEmptyString } from "./primitives.js";
 
@@ -12,6 +12,7 @@ export const ModelChoiceSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export type ModelChoice = Static<typeof ModelChoiceSchema>;
 
 export const AgentSummarySchema = Type.Object(
   {
@@ -32,8 +33,10 @@ export const AgentSummarySchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export type AgentSummary = Static<typeof AgentSummarySchema>;
 
 export const AgentsListParamsSchema = Type.Object({}, { additionalProperties: false });
+export type AgentsListParams = Static<typeof AgentsListParamsSchema>;
 
 export const AgentsListResultSchema = Type.Object(
   {
@@ -44,8 +47,10 @@ export const AgentsListResultSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export type AgentsListResult = Static<typeof AgentsListResultSchema>;
 
 export const ModelsListParamsSchema = Type.Object({}, { additionalProperties: false });
+export type ModelsListParams = Static<typeof ModelsListParamsSchema>;
 
 export const ModelsListResultSchema = Type.Object(
   {
@@ -53,10 +58,13 @@ export const ModelsListResultSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export type ModelsListResult = Static<typeof ModelsListResultSchema>;
 
 export const SkillsStatusParamsSchema = Type.Object({}, { additionalProperties: false });
+export type SkillsStatusParams = Static<typeof SkillsStatusParamsSchema>;
 
 export const SkillsBinsParamsSchema = Type.Object({}, { additionalProperties: false });
+export type SkillsBinsParams = Static<typeof SkillsBinsParamsSchema>;
 
 export const SkillsBinsResultSchema = Type.Object(
   {
@@ -64,6 +72,7 @@ export const SkillsBinsResultSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export type SkillsBinsResult = Static<typeof SkillsBinsResultSchema>;
 
 export const SkillsInstallParamsSchema = Type.Object(
   {
@@ -73,6 +82,7 @@ export const SkillsInstallParamsSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export type SkillsInstallParams = Static<typeof SkillsInstallParamsSchema>;
 
 export const SkillsUpdateParamsSchema = Type.Object(
   {
@@ -83,3 +93,48 @@ export const SkillsUpdateParamsSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export type SkillsUpdateParams = Static<typeof SkillsUpdateParamsSchema>;
+
+export const MarketplaceAgentSchema = Type.Object(
+  {
+    id: NonEmptyString,
+    name: NonEmptyString,
+    description: NonEmptyString,
+    emoji: NonEmptyString,
+    category: NonEmptyString,
+    price: Type.Optional(Type.String()),
+    author: Type.Optional(Type.String()),
+    rating: Type.Optional(Type.Number()),
+    reviewsCount: Type.Optional(Type.Integer()),
+    skills: Type.Optional(Type.Array(NonEmptyString)),
+    featured: Type.Optional(Type.Boolean()),
+    entitled: Type.Optional(Type.Boolean()),
+  },
+  { additionalProperties: false },
+);
+export type MarketplaceAgent = Static<typeof MarketplaceAgentSchema>;
+
+export const MarketplaceListParamsSchema = Type.Object(
+  {
+    category: Type.Optional(Type.String()),
+    featured: Type.Optional(Type.Boolean()),
+  },
+  { additionalProperties: false },
+);
+export type MarketplaceListParams = Static<typeof MarketplaceListParamsSchema>;
+
+export const MarketplaceListResultSchema = Type.Object(
+  {
+    agents: Type.Array(MarketplaceAgentSchema),
+  },
+  { additionalProperties: false },
+);
+export type MarketplaceListResult = Static<typeof MarketplaceListResultSchema>;
+
+export const AgentHireParamsSchema = Type.Object(
+  {
+    agentId: NonEmptyString,
+  },
+  { additionalProperties: false },
+);
+export type AgentHireParams = Static<typeof AgentHireParamsSchema>;

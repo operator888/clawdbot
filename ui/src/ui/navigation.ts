@@ -1,7 +1,7 @@
 import type { IconName } from "./icons.js";
 
 export const TAB_GROUPS = [
-  { label: "Executive", tabs: ["dashboard", "chat"] },
+  { label: "Executive", tabs: ["dashboard", "marketplace", "chat"] },
   {
     label: "Control",
     tabs: ["overview", "channels", "instances", "sessions", "cron"],
@@ -12,6 +12,7 @@ export const TAB_GROUPS = [
 
 export type Tab =
   | "dashboard"
+  | "marketplace"
   | "overview"
   | "channels"
   | "instances"
@@ -26,6 +27,7 @@ export type Tab =
 
 const TAB_PATHS: Record<Tab, string> = {
   dashboard: "/dashboard",
+  marketplace: "/marketplace",
   overview: "/overview",
   channels: "/channels",
   instances: "/instances",
@@ -106,6 +108,8 @@ export function iconForTab(tab: Tab): IconName {
   switch (tab) {
     case "dashboard":
       return "layout";
+    case "marketplace":
+      return "shoppingBag";
     case "chat":
       return "messageSquare";
     case "overview":
@@ -137,6 +141,8 @@ export function titleForTab(tab: Tab) {
   switch (tab) {
     case "dashboard":
       return "Digital Employee Dashboard";
+    case "marketplace":
+      return "Agent Marketplace";
     case "overview":
       return "Overview";
     case "channels":
@@ -168,6 +174,8 @@ export function subtitleForTab(tab: Tab) {
   switch (tab) {
     case "dashboard":
       return "Manage your hired agents and monitor their business actions.";
+    case "marketplace":
+      return "Hire new digital employees to expand your workforce.";
     case "overview":
       return "Gateway status, entry points, and a fast health read.";
     case "channels":

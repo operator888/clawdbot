@@ -62,8 +62,14 @@ export type AgentConfig = {
   tools?: AgentToolsConfig;
   /** Remote ID of the agent preset from the marketplace. */
   remoteId?: string;
+  /** Short description of the agent. */
+  description?: string;
+  /** Extra metadata about the agent (category, skills, etc). */
+  metadata?: Record<string, unknown>;
   /** Whether the agent is currently enabled/active. */
   enabled?: boolean;
+  /** Whether the agent should automatically recover/restart if it crashes. */
+  autoRecovery?: boolean;
 };
 
 export type AgentsConfig = {

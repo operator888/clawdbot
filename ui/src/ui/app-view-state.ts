@@ -21,6 +21,7 @@ import type {
   StatusSummary,
   ActivityLogEntry,
   WizardStatus,
+  MarketplaceAgent,
 } from "./types";
 import type { ChatAttachment, ChatQueueItem, CronFormState } from "./ui-types";
 import type { EventLogEntry } from "./app-events";
@@ -124,6 +125,11 @@ export type AppViewState = {
   agentsLoading: boolean;
   agentsList: AgentsListResult | null;
   agentsError: string | null;
+  marketplaceLoading: boolean;
+  marketplaceAgents: MarketplaceAgent[];
+  marketplaceError: string | null;
+  marketplaceSearchQuery: string;
+  marketplaceSelectedCategory: string;
   sessionsLoading: boolean;
   sessionsResult: SessionsListResult | null;
   sessionsError: string | null;
@@ -169,6 +175,9 @@ export type AppViewState = {
   logsLimit: number;
   logsMaxBytes: number;
   activityLogs: ActivityLogEntry[];
+  hiringInProgress: string | null;
+  showUpgradeModal: string | null;
+  showDetailsModal: string | null;
   wizardStatus: WizardStatus | null;
   client: GatewayBrowserClient | null;
   connect: () => void;
@@ -222,7 +231,13 @@ export type AppViewState = {
   handleStartAgent: (agentId: string) => Promise<void>;
   handleStopAgent: (agentId: string) => Promise<void>;
   handleRestartAgent: (agentId: string) => Promise<void>;
+  handleHireAgent: (agentId: string) => Promise<void>;
+  handleCloseUpgradeModal: () => void;
+  handleViewDetails: (agentId: string | null) => void;
   handleLoadNodes: () => Promise<void>;
+  handleLoadMarketplace: () => Promise<void>;
+  handleMarketplaceSearch: (query: string) => void;
+  handleMarketplaceCategoryChange: (category: string) => void;
   handleLoadPresence: () => Promise<void>;
   handleLoadSkills: () => Promise<void>;
   handleLoadDebug: () => Promise<void>;

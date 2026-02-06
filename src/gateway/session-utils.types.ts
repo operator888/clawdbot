@@ -46,6 +46,7 @@ export type GatewaySessionRow = {
 export type GatewayAgentRow = {
   id: string;
   name?: string;
+  description?: string;
   enabled?: boolean;
   identity?: {
     name?: string;
@@ -54,6 +55,7 @@ export type GatewayAgentRow = {
     avatar?: string;
     avatarUrl?: string;
   };
+  metadata?: Record<string, any>;
 };
 
 export type SessionPreviewItem = {

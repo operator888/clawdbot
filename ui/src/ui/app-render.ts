@@ -41,6 +41,7 @@ import { renderLogs } from "./views/logs";
 import { renderNodes } from "./views/nodes";
 import { renderOverview } from "./views/overview";
 import { renderDashboard } from "./views/dashboard";
+import { renderMarketplace } from "./views/marketplace";
 import { renderOnboarding } from "./views/onboarding";
 import { renderSessions } from "./views/sessions";
 import { renderExecApprovalPrompt } from "./views/exec-approval";
@@ -211,10 +212,26 @@ export function renderApp(state: AppViewState) {
           ? renderDashboard({
               agentsList: state.agentsList,
               activityLogs: state.activityLogs,
-              onHireAgent: () => state.setTab("skills"),
+              onHireAgent: () => state.setTab("marketplace"),
               onStartAgent: (agentId) => state.handleStartAgent(agentId),
               onStopAgent: (agentId) => state.handleStopAgent(agentId),
               onRestartAgent: (agentId) => state.handleRestartAgent(agentId),
+            })
+          : nothing}
+
+        ${state.tab === "marketplace"
+          ? renderMarketplace({
+              availableAgents: state.marketplaceAgents,
+              onHire: (agentId) => state.handleHireAgent(agentId),
+              hiringInProgress: state.hiringInProgress,
+              searchQuery: state.marketplaceSearchQuery,
+              selectedCategory: state.marketplaceSelectedCategory,
+              onSearch: (q) => state.handleMarketplaceSearch(q),
+              onCategoryChange: (c) => state.handleMarketplaceCategoryChange(c),
+              showUpgradeModal: state.showUpgradeModal,
+              showDetailsModal: state.showDetailsModal,
+              onCloseUpgradeModal: () => state.handleCloseUpgradeModal(),
+              onViewDetails: (agentId) => state.handleViewDetails(agentId),
             })
           : nothing}
 

@@ -1,4 +1,5 @@
 import type { ClawdbotConfig } from "../config/config.js";
+import { decrypt } from "./machine.js";
 
 export type LicenseStatus = "active" | "expired" | "invalid" | "none";
 
@@ -8,10 +9,18 @@ export function getLicenseStatus(config: ClawdbotConfig): LicenseStatus {
     return "none";
   }
 
-  // In a real scenario, we would decrypt the key and validate it
-  // For now, we just check if it's there and not "EXPIRED" (mock)
-  if (license.key === Buffer.from("EXPIRED").toString("base64")) {
-    return "expired";
+  try {
+    // Decrypt the key using machine-specific hardware ID
+    const decryptedKey = decrypt(license.key);
+
+    // In a real scenario, we would validate the decrypted key against a server or signature
+    // For now, we check for a special "EXPIRED" marker in the decrypted payload
+    if (decryptedKey === "EXPIRED") {
+      return "expired";
+    }
+  } catch (err) {
+    // If decryption fails, the key was likely generated for a different machine
+    return "invalid";
   }
 
   return license.status === "active" ? "active" : "invalid";

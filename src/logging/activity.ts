@@ -38,8 +38,23 @@ function translateToolEvent(evt: AgentEventPayload) {
     logActivity(evt.runId, `Reviewing document: ${input?.path}`);
   } else if (toolName === "write_file") {
     logActivity(evt.runId, `Updating file: ${input?.path}`);
-  } else if (toolName === "send_message" || toolName === "message-tool") {
+  } else if (
+    toolName === "send_message" ||
+    toolName === "message-tool" ||
+    toolName === "sessions_send" ||
+    toolName === "message"
+  ) {
     logActivity(evt.runId, `Sending message to ${input?.to || "user"}`);
+  } else if (toolName === "list_files" || toolName === "ls") {
+    logActivity(evt.runId, `Exploring workspace files`);
+  } else if (toolName === "grep" || toolName === "search_files") {
+    logActivity(evt.runId, `Searching for patterns in codebase`);
+  } else if (toolName === "edit_file" || toolName === "sed") {
+    logActivity(evt.runId, `Modifying document: ${input?.path || input?.file_path}`);
+  } else if (toolName === "create_directory" || toolName === "mkdir") {
+    logActivity(evt.runId, `Organizing workspace structure`);
+  } else if (toolName === "delete_file" || toolName === "rm") {
+    logActivity(evt.runId, `Removing temporary files`);
   } else if (toolName.startsWith("web_search") || toolName.includes("search")) {
     logActivity(evt.runId, `Searching for: ${input?.query || "information"}`);
   } else if (toolName.startsWith("web_fetch") || toolName === "fetch") {

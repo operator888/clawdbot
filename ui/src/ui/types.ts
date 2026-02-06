@@ -326,6 +326,7 @@ export type GatewaySessionsDefaults = {
 export type GatewayAgentRow = {
   id: string;
   name?: string;
+  description?: string;
   enabled?: boolean;
   identity?: {
     name?: string;
@@ -334,6 +335,32 @@ export type GatewayAgentRow = {
     avatar?: string;
     avatarUrl?: string;
   };
+  metadata?: {
+    category?: string;
+    skills?: string[];
+    author?: string;
+  };
+};
+
+export type MarketplaceAgent = {
+  id: string;
+  name: string;
+  description: string;
+  longDescription?: string;
+  screenshots?: string[];
+  emoji: string;
+  category: string;
+  price?: string;
+  author?: string;
+  rating?: number;
+  reviewsCount?: number;
+  skills?: string[];
+  featured?: boolean;
+  entitled?: boolean;
+};
+
+export type MarketplaceListResult = {
+  agents: MarketplaceAgent[];
 };
 
 export type AgentsListResult = {

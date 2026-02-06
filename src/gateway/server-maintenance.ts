@@ -10,8 +10,12 @@ import {
 } from "./server-constants.js";
 import type { DedupeEntry } from "./server-shared.js";
 import { formatError } from "./server-utils.js";
+import type { ChannelManager } from "./server-channels.js";
+import type { ClawdbotConfig } from "../config/config.js";
 
 export function startGatewayMaintenanceTimers(params: {
+  loadConfig: () => ClawdbotConfig;
+  channelManager: ChannelManager;
   broadcast: (
     event: string,
     payload: unknown,
@@ -24,7 +28,7 @@ export function startGatewayMaintenanceTimers(params: {
   getPresenceVersion: () => number;
   getHealthVersion: () => number;
   refreshGatewayHealthSnapshot: (opts?: { probe?: boolean }) => Promise<HealthSummary>;
-  logHealth: { error: (msg: string) => void };
+  logHealth: { error: (msg: string) => void; info: (msg: string) => void };
   dedupe: Map<string, DedupeEntry>;
   chatAbortControllers: Map<string, ChatAbortControllerEntry>;
   chatRunState: { abortedRuns: Map<string, number> };
@@ -41,6 +45,7 @@ export function startGatewayMaintenanceTimers(params: {
   tickInterval: ReturnType<typeof setInterval>;
   healthInterval: ReturnType<typeof setInterval>;
   dedupeCleanup: ReturnType<typeof setInterval>;
+  autoRecoveryInterval: ReturnType<typeof setInterval>;
 } {
   setBroadcastHealthUpdate((snap: HealthSummary) => {
     params.broadcast("health", snap, {
@@ -70,6 +75,46 @@ export function startGatewayMaintenanceTimers(params: {
   void params
     .refreshGatewayHealthSnapshot({ probe: true })
     .catch((err) => params.logHealth.error(`initial refresh failed: ${formatError(err)}`));
+
+  // Digital Employee Auto-Recovery (every 5 minutes)
+  const autoRecoveryInterval = setInterval(async () => {
+    const cfg = params.loadConfig();
+    const agents = cfg.agents?.list || [];
+    const recoveryCandidates = agents.filter((a) => a.enabled && a.autoRecovery);
+
+    if (recoveryCandidates.length === 0) return;
+
+    const snapshot = params.channelManager.getRuntimeSnapshot();
+
+    for (const agent of recoveryCandidates) {
+      // Find bindings for this agent to see which channels it should be active on
+      const bindings = cfg.bindings?.filter((b) => b.agentId === agent.id) || [];
+
+      for (const binding of bindings) {
+        const channelId = binding.match.channel as any;
+        const accountId = binding.match.accountId;
+
+        const accountStatus = accountId
+          ? snapshot.channelAccounts[channelId]?.[accountId]
+          : snapshot.channels[channelId];
+
+        if (
+          accountStatus &&
+          !accountStatus.running &&
+          !accountStatus.lastError?.includes("logged out")
+        ) {
+          params.logHealth.info(
+            `[Auto-Recovery] Restarting channel ${channelId}${accountId ? `:${accountId}` : ""} for agent ${agent.id}`,
+          );
+          void params.channelManager.startChannel(channelId, accountId).catch((err) => {
+            params.logHealth.error(
+              `[Auto-Recovery] Failed to restart channel ${channelId}: ${formatError(err)}`,
+            );
+          });
+        }
+      }
+    }
+  }, 5 * 60_000);
 
   // dedupe cache cleanup
   const dedupeCleanup = setInterval(() => {
@@ -110,5 +155,5 @@ export function startGatewayMaintenanceTimers(params: {
     }
   }, 60_000);
 
-  return { tickInterval, healthInterval, dedupeCleanup };
+  return { tickInterval, healthInterval, dedupeCleanup, autoRecoveryInterval };
 }

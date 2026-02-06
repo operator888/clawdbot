@@ -9,12 +9,20 @@ import {
   type AgentControlParams,
   AgentControlParamsSchema,
   AgentParamsSchema,
+  type AgentHireParams,
+  AgentHireParamsSchema,
   type AgentSummary,
   AgentSummarySchema,
   type AgentsListParams,
   AgentsListParamsSchema,
   type AgentsListResult,
   AgentsListResultSchema,
+  type MarketplaceAgent,
+  MarketplaceAgentSchema,
+  type MarketplaceListParams,
+  MarketplaceListParamsSchema,
+  type MarketplaceListResult,
+  MarketplaceListResultSchema,
   type AgentWaitParams,
   AgentWaitParamsSchema,
   type ChannelsLogoutParams,
@@ -209,10 +217,13 @@ export const validateAgentParams = ajv.compile(AgentParamsSchema);
 export const validateAgentIdentityParams =
   ajv.compile<AgentIdentityParams>(AgentIdentityParamsSchema);
 export const validateAgentWaitParams = ajv.compile<AgentWaitParams>(AgentWaitParamsSchema);
-export const validateAgentControlParams =
-  ajv.compile<AgentControlParams>(AgentControlParamsSchema);
+export const validateAgentControlParams = ajv.compile<AgentControlParams>(AgentControlParamsSchema);
 export const validateWakeParams = ajv.compile<WakeParams>(WakeParamsSchema);
 export const validateAgentsListParams = ajv.compile<AgentsListParams>(AgentsListParamsSchema);
+export const validateMarketplaceListParams = ajv.compile<MarketplaceListParams>(
+  MarketplaceListParamsSchema,
+);
+export const validateAgentHireParams = ajv.compile<AgentHireParams>(AgentHireParamsSchema);
 export const validateNodePairRequestParams = ajv.compile<NodePairRequestParams>(
   NodePairRequestParamsSchema,
 );
@@ -410,9 +421,13 @@ export {
   ChannelsLogoutParamsSchema,
   WebLoginStartParamsSchema,
   WebLoginWaitParamsSchema,
+  AgentHireParamsSchema,
   AgentSummarySchema,
   AgentsListParamsSchema,
   AgentsListResultSchema,
+  MarketplaceAgentSchema,
+  MarketplaceListParamsSchema,
+  MarketplaceListResultSchema,
   ModelsListParamsSchema,
   SkillsStatusParamsSchema,
   SkillsInstallParamsSchema,
@@ -484,9 +499,13 @@ export type {
   ChannelsLogoutParams,
   WebLoginStartParams,
   WebLoginWaitParams,
+  AgentHireParams,
   AgentSummary,
   AgentsListParams,
   AgentsListResult,
+  MarketplaceAgent,
+  MarketplaceListParams,
+  MarketplaceListResult,
   SkillsStatusParams,
   SkillsBinsParams,
   SkillsBinsResult,

@@ -273,8 +273,10 @@ export function listAgentsForGateway(cfg: ClawdbotConfig): {
       : undefined;
     configuredById.set(normalizeAgentId(entry.id), {
       name: typeof entry.name === "string" && entry.name.trim() ? entry.name.trim() : undefined,
+      description: entry.description,
       enabled: entry.enabled !== false,
       identity,
+      metadata: entry.metadata,
     });
   }
   const explicitIds = new Set(
@@ -294,8 +296,10 @@ export function listAgentsForGateway(cfg: ClawdbotConfig): {
     return {
       id,
       name: meta?.name,
+      description: meta?.description,
       enabled: meta?.enabled,
       identity: meta?.identity,
+      metadata: meta?.metadata as Record<string, any>,
     };
   });
   return { defaultId, mainKey, scope, agents };

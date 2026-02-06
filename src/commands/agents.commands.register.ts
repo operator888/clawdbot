@@ -4,6 +4,7 @@ import type { RuntimeEnv } from "../runtime.js";
 import { defaultRuntime } from "../runtime.js";
 import { requireValidConfig } from "./agents.command-shared.js";
 import { theme } from "../terminal/theme.js";
+import { encrypt } from "../security/machine.js";
 
 type RegisterOptions = {
   json?: boolean;
@@ -22,11 +23,8 @@ export async function agentsRegisterCommand(
   }
 
   try {
-    // In a real scenario, we would validate the key with a remote server here.
-    // For now, we simulate validation and store it.
-
-    // Placeholder for encryption
-    const encryptedKey = Buffer.from(licenseKey).toString("base64");
+    // Machine-specific encryption: key can only be decrypted on this device
+    const encryptedKey = encrypt(licenseKey);
 
     const nextConfig = {
       ...cfg,

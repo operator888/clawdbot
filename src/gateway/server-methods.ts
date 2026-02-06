@@ -58,6 +58,7 @@ const READ_METHODS = new Set([
   "tts.providers",
   "models.list",
   "agents.list",
+  "agents.marketplace.list",
   "agent.identity.get",
   "skills.status",
   "voicewake.get",
@@ -84,6 +85,9 @@ const WRITE_METHODS = new Set([
   "tts.setProvider",
   "voicewake.set",
   "node.invoke",
+  "agents.start",
+  "agents.stop",
+  "agents.restart",
   "chat.send",
   "chat.abort",
 ]);
@@ -129,6 +133,7 @@ function authorizeGatewayMethod(method: string, client: GatewayRequestOptions["c
     method === "channels.logout" ||
     method === "skills.install" ||
     method === "skills.update" ||
+    method === "agents.hire" ||
     method === "cron.add" ||
     method === "cron.update" ||
     method === "cron.remove" ||
